@@ -70,6 +70,20 @@ python -m library_manager.streaming.generate_data 100000    # великий т�
 python -m library_manager.streaming.experiment              # eager vs lazy (час, пам'ять)
 ```
 
+### Об'єктна модель (ЛР4)
+
+`src/library_manager/domain/` — типізована модель предметної області:
+value objects (`ISBN`, `PublicationInfo`), entities (`Author`, `Book`, `EBook`),
+колекції (`BookCatalog`, `LibraryRegistry`), generic repository, Protocols,
+TypedDict DTO та сервіси `LibraryService` / `ReportService`.
+
+```bash
+python -m library_manager.domain.main                 # демонстраційний сценарій
+python -m library_manager.domain.design_experiment    # DI, inheritance vs composition
+python -m pip install -e ".[dev]"
+mypy src                                               # static type checking (strict)
+```
+
 ## Author
 
 Student: Великочоловік М. А.
