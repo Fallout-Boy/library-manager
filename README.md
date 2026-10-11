@@ -51,6 +51,13 @@ library-manager
 - `src/library_manager/exceptions.py` — власні exceptions.
 - `src/library_manager/services.py` — business logic.
 - `src/library_manager/main.py` — application entry point і консольне меню.
+- `src/library_manager/processing/` — модуль обробки структурованих даних (ЛР2):
+  `data.py`, `processors.py`, `analytics.py`, `decorators.py`, `benchmark.py`, `main.py`.
+
+```bash
+python -m library_manager.processing.main        # демонстрація
+python -m library_manager.processing.benchmark   # list vs dict benchmark
+```
 
 ## Author
 
