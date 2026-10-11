@@ -1,0 +1,11 @@
+input:
+  path: data/generated/strict_tolerant.csv
+output:
+  path: output/exp_tolerant.json
+processing:
+  min_year: 1800
+  max_year: 2026
+  skip_invalid: true
+logging:
+  level: INFO
+  path: logs/experiments.log

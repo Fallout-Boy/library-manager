@@ -11,7 +11,7 @@
 
 ## Requirements
 
-Python 3.11+
+Python 3.11+, PyYAML (встановлюється автоматично)
 
 ## Installation
 
@@ -82,6 +82,19 @@ python -m library_manager.domain.main                 # демонстрацій
 python -m library_manager.domain.design_experiment    # DI, inheritance vs composition
 python -m pip install -e ".[dev]"
 mypy src                                               # static type checking (strict)
+```
+
+### Імпорт / експорт і конфігурація (ЛР5)
+
+`src/library_manager/importer/` — надійний модуль CSV → JSON:
+YAML configuration (`config.yaml`), власна exception hierarchy, exception chaining,
+streaming CSV reader, validation (ISBN-13, назва, автор, рік, сторінки),
+strict/tolerant mode, logging у `logs/importer.log`, atomic export у JSON або JSON Lines.
+
+```bash
+python -m library_manager.importer.main                                   # config.yaml
+python -m library_manager.importer.main --config configs/experiments/strict.yaml
+python -m library_manager.importer.experiments prepare|memory|chaining|atomic
 ```
 
 ## Author
