@@ -9,6 +9,7 @@ description = "Система обліку книг — наскрізний п�
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "Velykocholovik M." }]
+dependencies = ["PyYAML>=6.0"]
 
 [project.scripts]
 library-manager = "library_manager.main:main"
@@ -31,3 +32,7 @@ mypy_path = "src"
 module = "library_manager.processing.*"
 disallow_any_generics = false
 warn_return_any = false
+
+[[tool.mypy.overrides]]
+module = "yaml"
+ignore_missing_imports = true
