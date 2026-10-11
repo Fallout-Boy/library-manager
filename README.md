@@ -59,6 +59,17 @@ python -m library_manager.processing.main        # демонстрація
 python -m library_manager.processing.benchmark   # list vs dict benchmark
 ```
 
+### Потоковий конвеєр (ЛР3)
+
+`src/library_manager/streaming/` — lazy pipeline обробки великого CSV-каталогу:
+`readers.py → parsers.py → filters.py → transformations.py → batches.py / analytics.py`.
+
+```bash
+python -m library_manager.streaming.main                    # демонстрація на data/books.csv
+python -m library_manager.streaming.generate_data 100000    # великий тестовий файл
+python -m library_manager.streaming.experiment              # eager vs lazy (час, пам'ять)
+```
+
 ## Author
 
 Student: Великочоловік М. А.
