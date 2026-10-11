@@ -1,0 +1,58 @@
+# Library Manager
+
+Навчальний проєкт з дисципліни «Професійний Python».
+Варіант 2 — система обліку книг.
+
+## Description
+
+Консольний застосунок для ведення каталогу книг: додавання книги,
+пошук за ISBN, автором і назвою, фільтрація за роком видання,
+визначення найбільшої книги та статистика каталогу.
+
+## Requirements
+
+Python 3.11+
+
+## Installation
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+python -m pip install -e .
+```
+
+## Run
+
+```bash
+python -m library_manager.main
+```
+
+або
+
+```bash
+library-manager
+```
+
+Приклад запуску:
+
+```
+Каталог бібліотеки
+------------------------------------------------------------------------------
+9789660315105  Кобзар                 Тарас Шевченко          2019    704
+...
+Кількість книг: 7
+Загальна кількість сторінок: 2932
+Найбільша книга: Fluent Python (Luciano Ramalho, 2022), 1012 с.
+```
+
+## Project structure
+
+- `src/library_manager/models.py` — data model `Book`.
+- `src/library_manager/exceptions.py` — власні exceptions.
+- `src/library_manager/services.py` — business logic.
+- `src/library_manager/main.py` — application entry point і консольне меню.
+
+## Author
+
+Student: Великочоловік М. А.
+Group: Феп-31
