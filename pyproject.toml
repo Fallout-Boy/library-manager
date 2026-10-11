@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "library-manager"
+version = "0.1.0"
+description = "Система обліку книг — наскрізний проєкт курсу «Професійний Python»"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Velykocholovik M." }]
+
+[project.scripts]
+library-manager = "library_manager.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
