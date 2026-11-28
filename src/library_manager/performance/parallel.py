@@ -8,9 +8,10 @@ from __future__ import annotations
 
 import csv
 import json
+import multiprocessing as mp
 import time
 from collections.abc import Sequence
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 from threading import Lock, Thread
 
@@ -43,6 +44,17 @@ def author_statistics_threads(books: Sequence[Book], workers: int = 4) -> dict[s
     return finalize_aggregates(total)
 
 
+def author_statistics_processes(books: Sequence[Book], workers: int = 4,
+                                chunks_per_worker: int = 1) -> dict[str, AuthorStats]:
+    """ProcessPoolExecutor: кожен процес має власний інтерпретатор і власний GIL."""
+    chunks = split_into_chunks(to_records(books), workers * chunks_per_worker)
+    total: dict[str, Aggregate] = {}
+    with ProcessPoolExecutor(max_workers=workers) as executor:
+        for partial in executor.map(partial_author_aggregates, chunks):
+            merge_aggregates(total, partial)
+    return finalize_aggregates(total)
+
+
 def author_statistics_manual_threads(books: Sequence[Book], workers: int = 4) -> dict[str, AuthorStats]:
     """threading.Thread: потоки зливають результати у СПІЛЬНИЙ словник — потрібен Lock."""
     total: dict[str, Aggregate] = {}
@@ -59,6 +71,25 @@ def author_statistics_manual_threads(books: Sequence[Book], workers: int = 4) ->
         thread.start()
     for thread in threads:
         thread.join()
+    return finalize_aggregates(total)
+
+
+def _process_worker(chunk: Sequence[tuple[str, int]], queue: mp.Queue[dict[str, Aggregate]]) -> None:
+    queue.put(partial_author_aggregates(chunk))
+
+
+def author_statistics_multiprocessing(books: Sequence[Book], workers: int = 2) -> dict[str, AuthorStats]:
+    """multiprocessing.Process + Queue: результати повертаються з процесів через чергу."""
+    queue: mp.Queue[dict[str, Aggregate]] = mp.Queue()
+    chunks = split_into_chunks(to_records(books), workers)
+    processes = [mp.Process(target=_process_worker, args=(chunk, queue)) for chunk in chunks]
+    for process in processes:
+        process.start()
+    total: dict[str, Aggregate] = {}
+    for _ in processes:  # спочатку читаємо чергу, потім join (інакше можливий deadlock)
+        merge_aggregates(total, queue.get())
+    for process in processes:
+        process.join()
     return finalize_aggregates(total)
 
 
@@ -156,4 +187,11 @@ def fuzzy_search_threads(books: Sequence[Book], query: str, max_distance: int = 
                          workers: int = 4) -> list[Book]:
     jobs = [(chunk, query, max_distance) for chunk in split_into_chunks(books, workers)]
     with ThreadPoolExecutor(max_workers=workers) as executor:
+        return [book for part in executor.map(_fuzzy_chunk, jobs) for book in part]
+
+
+def fuzzy_search_processes(books: Sequence[Book], query: str, max_distance: int = 2,
+                           workers: int = 4) -> list[Book]:
+    jobs = [(chunk, query, max_distance) for chunk in split_into_chunks(books, workers)]
+    with ProcessPoolExecutor(max_workers=workers) as executor:
         return [book for part in executor.map(_fuzzy_chunk, jobs) for book in part]
