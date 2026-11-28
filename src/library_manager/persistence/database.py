@@ -36,7 +36,10 @@ def _on_connect(dbapi_connection: Any, _record: Any) -> None:
 
 
 def make_engine(url: str | None = None, *, echo: bool = False) -> Engine:
-    engine = create_engine(url or get_database_url(), echo=echo)
+    url = url or get_database_url()
+    # SQLite-з'єднання використовуються з різних потоків (FastAPI threadpool, ЛР8)
+    connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
+    engine = create_engine(url, echo=echo, connect_args=connect_args)
     event.listen(engine, "connect", _on_connect)
     return engine
 
