@@ -120,6 +120,19 @@ python -m library_manager.persistence.main        # демонстрація CRU
 python -m pytest tests/integration/test_persistence.py -v
 ```
 
+### REST API (ЛР8)
+
+`src/library_manager/api/` — FastAPI: `schemas.py` (Pydantic-моделі запитів і відповідей),
+`app.py` (endpoints `/books`, `/authors`, статистика, DI сесії БД, коди 201/204/404/409/422),
+`client.py` (async-клієнт на httpx: Semaphore, timeout, retry з exponential backoff).
+
+```bash
+alembic upgrade head
+uvicorn library_manager.api.app:create_app --factory --reload   # http://127.0.0.1:8000/docs
+python -m library_manager.api.client http://127.0.0.1:8000 1 2 3 # паралельні запити до API
+python -m pytest tests/api -v
+```
+
 ## Author
 
 Student: Великочоловік М. А.
