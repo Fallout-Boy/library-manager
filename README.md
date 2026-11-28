@@ -1,152 +1,170 @@
-# Library Manager
+# Book Catalog
 
-Навчальний проєкт з дисципліни «Професійний Python».
-Варіант 2 — система обліку книг.
+[![CI](https://github.com/Fallout-Boy/library-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/Fallout-Boy/library-manager/actions/workflows/ci.yml)
 
-## Description
+Система обліку книг — наскрізний проєкт дисципліни «Професійний Python» (варіант 2).
+Python-пакет `book-catalog` (модуль `book_catalog`), версія 1.0.0.
 
-Консольний застосунок для ведення каталогу книг: додавання книги,
-пошук за ISBN, автором і назвою, фільтрація за роком видання,
-визначення найбільшої книги та статистика каталогу.
+## Можливості
 
-## Requirements
+- додавання книг (назва, автор, рік видання, кількість сторінок, ISBN);
+- пошук за автором (зокрема нечіткий — з помилками в запиті), фільтрація за роком;
+- найбільша книга, середня кількість сторінок, статистика авторів;
+- REST API на FastAPI з документацією OpenAPI (`/docs`);
+- SQLite + SQLAlchemy ORM, міграції Alembic;
+- імпорт CSV та експорт JSON / JSON Lines із validation;
+- профілювання й оптимізація аналітики (NumPy, multiprocessing, caching);
+- tests (pytest, coverage ≥ 80 %), ruff, mypy (strict), Docker, GitHub Actions CI.
 
-Python 3.11+, PyYAML (встановлюється автоматично)
+## Архітектура
 
-## Installation
+```
+Client ──HTTP──▶ FastAPI (book_catalog.api) ──▶ CatalogService ──▶ Repositories ──▶ SQLite
+                         │                          (persistence)        (SQLAlchemy)
+                         └── Pydantic schemas, /health, Settings (environment variables)
+```
+
+```
+src/book_catalog/
+├── config.py        # Settings: DATABASE_URL, APP_ENV, LOG_LEVEL, HOST, PORT
+├── server.py        # entry point `book-catalog` (uvicorn)
+├── api/             # FastAPI app, schemas, async HTTP client           (ЛР8, ЛР10)
+├── persistence/     # SQLAlchemy models, repositories, transactions      (ЛР7)
+├── performance/     # profiling, threads/processes, NumPy, caching        (ЛР9)
+├── domain/          # domain model, services                              (ЛР4)
+├── importer/        # CSV import, JSON export, YAML config                (ЛР5)
+├── streaming/       # lazy pipeline для великих CSV                       (ЛР3)
+├── processing/      # функціональна обробка даних                         (ЛР2)
+└── models.py, services.py, main.py                                        (ЛР1)
+tests/               # unit, integration, api
+migrations/          # Alembic
+benchmarks/          # експерименти продуктивності та результати (CSV)
+Dockerfile, .dockerignore, .env.example, .github/workflows/ci.yml
+```
+
+## Встановлення
+
+Потрібен Python 3.11+.
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-python -m pip install -e .
+source .venv/bin/activate              # Windows: .venv\Scripts\activate
+python -m pip install -e ".[dev,test]"
 ```
 
-## Run
+Встановлення готового пакета:
 
 ```bash
-python -m library_manager.main
+python -m build                        # dist/book_catalog-1.0.0-py3-none-any.whl і .tar.gz
+pip install dist/book_catalog-1.0.0-py3-none-any.whl
 ```
 
-або
+## Конфігурація
+
+Усі налаштування передаються через environment variables (або файл `.env`, який не додається в Git).
+Шаблон — `.env.example`:
+
+| Змінна         | За замовчуванням         | Опис                                   |
+|----------------|--------------------------|----------------------------------------|
+| `DATABASE_URL` | `sqlite:///library.db`   | URL бази даних SQLAlchemy              |
+| `APP_ENV`      | `development`            | `development` / `test` / `production` (також `ENVIRONMENT`) |
+| `LOG_LEVEL`    | `INFO`                   | `DEBUG`, `INFO`, `WARNING`, `ERROR`    |
+| `HOST`, `PORT` | `127.0.0.1`, `8000`      | адреса сервера                         |
 
 ```bash
-library-manager
+cp .env.example .env
+export LOG_LEVEL=DEBUG                  # PowerShell: $env:LOG_LEVEL="DEBUG"
 ```
 
-Приклад запуску:
+Secrets (паролі, токени, ключі) у коді, README, Dockerfile та Git не зберігаються. Для SQLite вони
+не потрібні; для іншої БД пароль передається лише у `DATABASE_URL` через оточення або GitHub Secrets.
 
-```
-Каталог бібліотеки
-------------------------------------------------------------------------------
-9789660315105  Кобзар                 Тарас Шевченко          2019    704
-...
-Кількість книг: 7
-Загальна кількість сторінок: 2932
-Найбільша книга: Fluent Python (Luciano Ramalho, 2022), 1012 с.
-```
-
-## Project structure
-
-- `src/library_manager/models.py` — data model `Book`.
-- `src/library_manager/exceptions.py` — власні exceptions.
-- `src/library_manager/services.py` — business logic.
-- `src/library_manager/main.py` — application entry point і консольне меню.
-- `src/library_manager/processing/` — модуль обробки структурованих даних (ЛР2):
-  `data.py`, `processors.py`, `analytics.py`, `decorators.py`, `benchmark.py`, `main.py`.
+## Локальний запуск
 
 ```bash
-python -m library_manager.processing.main        # демонстрація
-python -m library_manager.processing.benchmark   # list vs dict benchmark
+alembic upgrade head                    # створити / оновити схему БД
+book-catalog                            # або: uvicorn book_catalog.api.app:create_app --factory --reload
 ```
 
-### Потоковий конвеєр (ЛР3)
+- API: http://127.0.0.1:8000
+- Swagger UI: http://127.0.0.1:8000/docs, ReDoc: `/redoc`, schema: `/openapi.json`
+- Health: http://127.0.0.1:8000/health
 
-`src/library_manager/streaming/` — lazy pipeline обробки великого CSV-каталогу:
-`readers.py → parsers.py → filters.py → transformations.py → batches.py / analytics.py`.
+## Docker
 
 ```bash
-python -m library_manager.streaming.main                    # демонстрація на data/books.csv
-python -m library_manager.streaming.generate_data 100000    # великий тестовий файл
-python -m library_manager.streaming.experiment              # eager vs lazy (час, пам'ять)
+docker build -t book-catalog:1.0.0 .
+docker run -d --name book-catalog -p 8000:8000 \
+  -e APP_ENV=production -e LOG_LEVEL=INFO \
+  -v book_data:/app/data \
+  book-catalog:1.0.0
+curl http://localhost:8000/health
 ```
 
-### Об'єктна модель (ЛР4)
+Image збирається у два етапи (multi-stage: wheel → runtime), застосунок працює від non-root користувача
+`appuser`, SQLite-база зберігається у volume `/app/data` (`DATABASE_URL=sqlite:////app/data/books.db`).
 
-`src/library_manager/domain/` — типізована модель предметної області:
-value objects (`ISBN`, `PublicationInfo`), entities (`Author`, `Book`, `EBook`),
-колекції (`BookCatalog`, `LibraryRegistry`), generic repository, Protocols,
-TypedDict DTO та сервіси `LibraryService` / `ReportService`.
+## REST API
+
+| Метод  | Endpoint                    | Опис                                        |
+|--------|-----------------------------|---------------------------------------------|
+| GET    | `/health`                   | стан застосунку і БД                        |
+| GET    | `/books`                    | список книг: `author`, `year_from`, `year_to`, `sort`, `limit`, `offset` |
+| POST   | `/books`                    | додати книгу (201; 409 — дублікат ISBN; 422 — validation) |
+| GET    | `/books/{id}`               | книга за id (404, якщо немає)               |
+| PATCH  | `/books/{id}`               | часткове оновлення                          |
+| DELETE | `/books/{id}`               | видалення (204)                             |
+| GET    | `/books/statistics`         | кількість, середня кількість сторінок, найбільша книга |
+| GET    | `/authors`                  | автори                                      |
+| POST   | `/authors`                  | додати автора                               |
+| GET    | `/authors/{id}/books`       | книги автора                                |
+| GET    | `/authors/summary?ids=1&ids=2` | паралельна статистика авторів (asyncio) |
 
 ```bash
-python -m library_manager.domain.main                 # демонстраційний сценарій
-python -m library_manager.domain.design_experiment    # DI, inheritance vs composition
-python -m pip install -e ".[dev]"
-mypy src                                               # static type checking (strict)
+curl -X POST http://127.0.0.1:8000/books -H "Content-Type: application/json" \
+  -d '{"title": "Кобзар", "author": "Тарас Шевченко", "year": 2019, "pages": 704}'
+curl "http://127.0.0.1:8000/books?author=шевченко&sort=year"
 ```
 
-### Імпорт / експорт і конфігурація (ЛР5)
-
-`src/library_manager/importer/` — надійний модуль CSV → JSON:
-YAML configuration (`config.yaml`), власна exception hierarchy, exception chaining,
-streaming CSV reader, validation (ISBN-13, назва, автор, рік, сторінки),
-strict/tolerant mode, logging у `logs/importer.log`, atomic export у JSON або JSON Lines.
+## Tests і якість коду
 
 ```bash
-python -m library_manager.importer.main                                   # config.yaml
-python -m library_manager.importer.main --config configs/experiments/strict.yaml
-python -m library_manager.importer.experiments prepare|memory|chaining|atomic
+pytest -v                               # unit, integration та API tests
+pytest --cov --cov-report=term-missing  # coverage (branch, поріг 80 %)
+ruff check .                            # lint
+ruff format --check .                   # форматування
+mypy src                                # type checking (strict)
 ```
 
-### Тестування (ЛР6)
+## CI/CD
 
-`tests/` — automated test suite на pytest: `tests/unit` (models, validation, services, Mock/AsyncMock)
-та `tests/integration` (CSV → validation → JSON, configuration, SQLite). Експерименти — `experiments/lab6/`.
+`.github/workflows/ci.yml` запускається на кожен push у `main` і pull request:
+ruff check → ruff format --check → mypy → pytest → `python -m build` (wheel + sdist) →
+`docker build` → запуск контейнера і перевірка `/health`.
 
-```bash
-python -m pip install -e ".[test]"
-python -m pytest -v
-python -m pytest --cov --cov-report=term-missing --cov-report=html   # coverage ≥ 80 %, branch coverage
-```
+## Демонстрація (варіант 2)
 
-### База даних (ЛР7)
+1. `pytest -v`, `ruff check .`, `mypy src` — усе зелене.
+2. `python -m build` → `dist/` містить wheel і sdist.
+3. `docker build -t book-catalog:1.0.0 .` і `docker run ...` (див. вище).
+4. `GET /health` → `{"status": "ok", "environment": "production", ...}`.
+5. У Swagger UI додати кілька книг (`POST /books`), знайти книги автора
+   (`GET /books?author=франко`), відфільтрувати за роком (`year_from`, `year_to`),
+   переглянути найбільшу книгу та середню кількість сторінок (`GET /books/statistics`).
+6. Показати успішний pipeline у вкладці GitHub Actions.
 
-`src/library_manager/persistence/` — SQLite + SQLAlchemy ORM: таблиці `authors` 1 ─ * `books`,
-`AuthorRepository`, `BookRepository`, транзакції (`CatalogService.add_author_with_books`), DB-API запит.
-Міграції Alembic — `migrations/` (0001 — таблиці, 0002 — поле `isbn`).
-
-```bash
-alembic upgrade head                              # створити / оновити library.db
-python -m library_manager.persistence.main        # демонстрація CRUD, транзакції, rollback
-python -m pytest tests/integration/test_persistence.py -v
-```
-
-### REST API (ЛР8)
-
-`src/library_manager/api/` — FastAPI: `schemas.py` (Pydantic-моделі запитів і відповідей),
-`app.py` (endpoints `/books`, `/authors`, статистика, DI сесії БД, коди 201/204/404/409/422),
-`client.py` (async-клієнт на httpx: Semaphore, timeout, retry з exponential backoff).
+## Попередні лабораторні роботи
 
 ```bash
-alembic upgrade head
-uvicorn library_manager.api.app:create_app --factory --reload   # http://127.0.0.1:8000/docs
-python -m library_manager.api.client http://127.0.0.1:8000 1 2 3 # паралельні запити до API
-python -m pytest tests/api -v
-```
-
-### Продуктивність і паралельність (ЛР9)
-
-`src/library_manager/performance/` — профілювання та оптимізація каталогу 10 000–300 000 книг:
-`analytics.py` (baseline на Python-циклах, нечіткий пошук за автором, статистика авторів),
-`parallel.py` (Thread, ThreadPoolExecutor, multiprocessing.Process, ProcessPoolExecutor, Lock),
-`vectorized.py` (NumPy), `caching.py` (lru_cache + invalidation), `profiling.py` (cProfile, tracemalloc).
-Експерименти — `benchmarks/`, результати — `benchmarks/results/*.csv`.
-
-```bash
-python -m library_manager.performance.profiling cpu --size 300000     # cProfile, bottleneck
-python -m library_manager.performance.profiling memory --size 300000  # tracemalloc, peak memory
-python -m library_manager.performance.main                            # threads, race condition, caching
-python benchmarks/run_benchmarks.py                                   # benchmark-таблиці + CSV
-python -m pytest tests/unit/test_performance.py -v
+book-catalog-demo                                   # ЛР1: консольний каталог
+python -m book_catalog.processing.main              # ЛР2: функціональна обробка
+python -m book_catalog.streaming.main               # ЛР3: lazy pipeline
+python -m book_catalog.domain.main                  # ЛР4: domain model
+python -m book_catalog.importer.main                # ЛР5: CSV → JSON, config.yaml
+python -m book_catalog.persistence.main             # ЛР7: CRUD, транзакції, rollback
+python -m book_catalog.api.client http://127.0.0.1:8000 1 2 3   # ЛР8: async client
+python -m book_catalog.performance.profiling cpu    # ЛР9: cProfile
+python benchmarks/run_benchmarks.py                 # ЛР9: benchmarks → benchmarks/results/
 ```
 
 ## Author
