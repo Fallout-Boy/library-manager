@@ -97,6 +97,29 @@ python -m library_manager.importer.main --config configs/experiments/strict.yaml
 python -m library_manager.importer.experiments prepare|memory|chaining|atomic
 ```
 
+### Тестування (ЛР6)
+
+`tests/` — automated test suite на pytest: `tests/unit` (models, validation, services, Mock/AsyncMock)
+та `tests/integration` (CSV → validation → JSON, configuration, SQLite). Експерименти — `experiments/lab6/`.
+
+```bash
+python -m pip install -e ".[test]"
+python -m pytest -v
+python -m pytest --cov --cov-report=term-missing --cov-report=html   # coverage ≥ 80 %, branch coverage
+```
+
+### База даних (ЛР7)
+
+`src/library_manager/persistence/` — SQLite + SQLAlchemy ORM: таблиці `authors` 1 ─ * `books`,
+`AuthorRepository`, `BookRepository`, транзакції (`CatalogService.add_author_with_books`), DB-API запит.
+Міграції Alembic — `migrations/` (0001 — таблиці, 0002 — поле `isbn`).
+
+```bash
+alembic upgrade head                              # створити / оновити library.db
+python -m library_manager.persistence.main        # демонстрація CRUD, транзакції, rollback
+python -m pytest tests/integration/test_persistence.py -v
+```
+
 ## Author
 
 Student: Великочоловік М. А.
