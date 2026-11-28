@@ -16,3 +16,4 @@ logs/
 htmlcov/
 coverage.xml
 *.db
+*.prof
