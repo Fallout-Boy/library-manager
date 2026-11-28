@@ -79,11 +79,11 @@ class LibraryService:
         return added
 
     def search_by_author(self, author: str) -> list[Book]:
-        query = author.lower()
+        query = author.strip().lower()
         return [b for b in self._repository.all() if query in b.author.full_name.lower()]
 
     def search_by_title(self, title: str) -> list[Book]:
-        query = title.lower()
+        query = title.strip().lower()
         return [b for b in self._repository.all() if query in b.title.lower()]
 
     def filter_by_year(self, start: int, end: int) -> list[Book]:
