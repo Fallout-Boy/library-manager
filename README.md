@@ -133,6 +133,22 @@ python -m library_manager.api.client http://127.0.0.1:8000 1 2 3 # парале�
 python -m pytest tests/api -v
 ```
 
+### Продуктивність і паралельність (ЛР9)
+
+`src/library_manager/performance/` — профілювання та оптимізація каталогу 10 000–300 000 книг:
+`analytics.py` (baseline на Python-циклах, нечіткий пошук за автором, статистика авторів),
+`parallel.py` (Thread, ThreadPoolExecutor, multiprocessing.Process, ProcessPoolExecutor, Lock),
+`vectorized.py` (NumPy), `caching.py` (lru_cache + invalidation), `profiling.py` (cProfile, tracemalloc).
+Експерименти — `benchmarks/`, результати — `benchmarks/results/*.csv`.
+
+```bash
+python -m library_manager.performance.profiling cpu --size 300000     # cProfile, bottleneck
+python -m library_manager.performance.profiling memory --size 300000  # tracemalloc, peak memory
+python -m library_manager.performance.main                            # threads, race condition, caching
+python benchmarks/run_benchmarks.py                                   # benchmark-таблиці + CSV
+python -m pytest tests/unit/test_performance.py -v
+```
+
 ## Author
 
 Student: Великочоловік М. А.
