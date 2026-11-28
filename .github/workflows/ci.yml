@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev,test]"
+
+      - name: Lint (ruff check)
+        run: ruff check .
+
+      - name: Format check (ruff format)
+        run: ruff format --check .
+
+      - name: Type check (mypy)
+        run: mypy src
+
+      - name: Tests (pytest)
+        run: pytest -v
+
+      - name: Build package (wheel + sdist)
+        run: |
+          python -m build
+          ls -la dist
+
+      - name: Docker build
+        run: docker build -t book-catalog:ci .
+
+      - name: Docker run and health check
+        run: |
+          docker run -d --name book-catalog -p 8000:8000 -v book_data:/app/data book-catalog:ci
+          for attempt in $(seq 1 20); do
+            curl -fsS http://127.0.0.1:8000/health && break
+            sleep 1
+          done
+          echo
+          curl -fsS http://127.0.0.1:8000/health
+          echo
+          docker images book-catalog
+          docker ps --filter name=book-catalog
+          docker logs book-catalog
+          docker rm -f book-catalog
