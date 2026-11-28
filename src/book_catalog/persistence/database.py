@@ -1,18 +1,17 @@
 """Підключення до SQLite: engine, Session factory, declarative Base."""
 
-import os
 import sqlite3
 from typing import Any
 
 from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
-DEFAULT_DATABASE_URL = "sqlite:///library.db"
+from book_catalog.config import Settings
 
 
 def get_database_url() -> str:
-    """URL бази береться з environment variable, інакше — локальний файл."""
-    return os.environ.get("DATABASE_URL", DEFAULT_DATABASE_URL)
+    """URL бази береться з environment variable DATABASE_URL (або .env), інакше — локальний файл."""
+    return Settings().database_url
 
 
 class Base(DeclarativeBase):

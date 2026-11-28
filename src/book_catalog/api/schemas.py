@@ -84,3 +84,10 @@ class AuthorSummary(BaseModel):
 
 class ErrorResponse(BaseModel):
     detail: str
+
+
+class HealthStatus(BaseModel):
+    status: str
+    environment: str
+    version: str
+    database: str

@@ -1,16 +1,19 @@
 """FastAPI application: REST API каталогу книг.
 
-Запуск: uvicorn book_catalog.api.app:create_app --factory --reload
+Запуск: book-catalog  (або uvicorn book_catalog.api.app:create_app --factory --reload)
 Документація: http://127.0.0.1:8000/docs
+Конфігурація: environment variables DATABASE_URL, APP_ENV, LOG_LEVEL (див. book_catalog.config)
 """
 
 import asyncio
+import logging
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager
 from typing import Annotated, Any, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, status
 from fastapi.responses import JSONResponse
+from sqlalchemy import text
 from sqlalchemy.orm import Session, sessionmaker
 
 from book_catalog.api.schemas import (
@@ -22,7 +25,9 @@ from book_catalog.api.schemas import (
     BookStatistics,
     BookUpdate,
     ErrorResponse,
+    HealthStatus,
 )
+from book_catalog.config import configure_logging, get_settings
 from book_catalog.persistence.database import init_db, make_engine, make_session_factory
 from book_catalog.persistence.models import BookModel
 from book_catalog.persistence.repositories import AuthorRepository, BookRepository
@@ -30,6 +35,7 @@ from book_catalog.persistence.services import CatalogService, NewBook, Persisten
 
 SUMMARY_CONCURRENCY = 3  # скільки авторів обробляється одночасно (Semaphore)
 SUMMARY_TIMEOUT = 2.0  # секунд на одного автора
+logger = logging.getLogger(__name__)
 
 
 def to_book_read(book: BookModel) -> BookRead:
@@ -54,17 +60,21 @@ NOT_FOUND: dict[int | str, dict[str, Any]] = {404: {"model": ErrorResponse}}
 
 
 def create_app(database_url: str | None = None) -> FastAPI:
-    engine = make_engine(database_url)
+    settings = get_settings()
+    configure_logging(settings.log_level)
+    engine = make_engine(database_url or settings.database_url)
     init_db(engine)  # таблиці створюються, якщо їх ще немає (основний шлях — alembic)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        logger.info("%s %s started (environment=%s)", settings.app_name, settings.version,
+                    settings.environment)
         yield
         engine.dispose()
 
     app = FastAPI(
-        title="Book Catalog API",
-        version="0.8.0",
+        title=f"{settings.app_name} API",
+        version=settings.version,
         description="REST API системи обліку книг (варіант 2): книги, автори, статистика.",
         lifespan=lifespan,
     )
@@ -74,6 +84,13 @@ def create_app(database_url: str | None = None) -> FastAPI:
     @app.exception_handler(PersistenceError)
     async def persistence_error_handler(_: Request, error: PersistenceError) -> JSONResponse:
         return JSONResponse(status_code=status.HTTP_409_CONFLICT, content={"detail": str(error)})
+
+    @app.get("/health", response_model=HealthStatus, tags=["service"])
+    def health(session: SessionDep) -> HealthStatus:
+        """Перевірка для Docker/оркестратора: застосунок працює і БД відповідає."""
+        session.execute(text("SELECT 1"))
+        return HealthStatus(status="ok", environment=settings.environment, version=settings.version,
+                            database="ok")
 
     # ---------------- books ----------------
     @app.get("/books", response_model=list[BookRead], tags=["books"])

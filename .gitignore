@@ -17,3 +17,4 @@ htmlcov/
 coverage.xml
 *.db
 *.prof
+.ruff_cache/
