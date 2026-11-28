@@ -7,15 +7,15 @@ from pathlib import Path
 
 import pytest
 
-from library_manager.processing import analytics, processors
-from library_manager.processing.data import books as catalog
-from library_manager.processing.decorators import operation_history
-from library_manager.streaming.analytics import calculate_statistics, running_average_pages
-from library_manager.streaming.batches import batched
-from library_manager.streaming.iterators import BookShelf, PageCountdown
-from library_manager.streaming.models import BookRecord
-from library_manager.streaming.pipeline import build_pipeline
-from library_manager.streaming.transformations import to_short_view
+from book_catalog.processing import analytics, processors
+from book_catalog.processing.data import books as catalog
+from book_catalog.processing.decorators import operation_history
+from book_catalog.streaming.analytics import calculate_statistics, running_average_pages
+from book_catalog.streaming.batches import batched
+from book_catalog.streaming.iterators import BookShelf, PageCountdown
+from book_catalog.streaming.models import BookRecord
+from book_catalog.streaming.pipeline import build_pipeline
+from book_catalog.streaming.transformations import to_short_view
 
 
 def test_group_and_count_by_author() -> None:

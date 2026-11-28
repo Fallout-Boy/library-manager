@@ -5,8 +5,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from library_manager.models import Book
-from library_manager.performance.analytics import (
+from book_catalog.models import Book
+from book_catalog.performance.analytics import (
     author_statistics_python,
     average_pages,
     catalog_report,
@@ -21,8 +21,8 @@ from library_manager.performance.analytics import (
     split_into_chunks,
     stats_equal,
 )
-from library_manager.performance.caching import CachedBookCatalog
-from library_manager.performance.parallel import (
+from book_catalog.performance.caching import CachedBookCatalog
+from book_catalog.performance.parallel import (
     author_statistics_manual_threads,
     author_statistics_multiprocessing,
     author_statistics_processes,
@@ -35,7 +35,7 @@ from library_manager.performance.parallel import (
     load_files_threads,
     save_catalog_parts,
 )
-from library_manager.performance.vectorized import (
+from book_catalog.performance.vectorized import (
     author_statistics_numpy,
     filter_by_year_mask,
     largest_book_index,

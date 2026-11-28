@@ -2,9 +2,9 @@
 
 from unittest.mock import Mock
 
-from library_manager.domain.dto import book_from_payload
-from library_manager.domain.models import Book
-from library_manager.domain.services import LibraryService
+from book_catalog.domain.dto import book_from_payload
+from book_catalog.domain.models import Book
+from book_catalog.domain.services import LibraryService
 
 PAYLOAD = {"isbn": "9789660315105", "title": "Кобзар", "author": "Тарас Шевченко",
            "year": 2019, "pages": 704}

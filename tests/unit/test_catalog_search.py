@@ -2,8 +2,8 @@
 
 import pytest
 
-from library_manager.models import Book
-from library_manager.services import (
+from book_catalog.models import Book
+from book_catalog.services import (
     calculate_average_pages,
     calculate_total_pages,
     filter_by_year,

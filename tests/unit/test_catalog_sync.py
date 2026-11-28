@@ -5,9 +5,9 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from library_manager.domain.catalog_sync import CatalogSyncService, CatalogUnavailableError
-from library_manager.domain.dto import BookPayload
-from library_manager.domain.services import LibraryService
+from book_catalog.domain.catalog_sync import CatalogSyncService, CatalogUnavailableError
+from book_catalog.domain.dto import BookPayload
+from book_catalog.domain.services import LibraryService
 
 
 async def test_sync_author_imports_new_books(library: LibraryService, notifier: Mock,

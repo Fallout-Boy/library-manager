@@ -7,11 +7,11 @@ from unittest.mock import Mock
 
 import pytest
 
-from library_manager.domain.dto import BookPayload, book_from_payload
-from library_manager.domain.models import Book as DomainBook
-from library_manager.domain.repositories import InMemoryRepository
-from library_manager.domain.services import LibraryService
-from library_manager.models import Book
+from book_catalog.domain.dto import BookPayload, book_from_payload
+from book_catalog.domain.models import Book as DomainBook
+from book_catalog.domain.repositories import InMemoryRepository
+from book_catalog.domain.services import LibraryService
+from book_catalog.models import Book
 
 CSV_HEADER = "isbn,title,author,year,pages\n"
 

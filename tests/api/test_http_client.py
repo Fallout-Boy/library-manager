@@ -5,7 +5,7 @@ import asyncio
 import httpx
 import pytest
 
-from library_manager.api.client import (
+from book_catalog.api.client import (
     ApiUnavailableError,
     HttpExternalCatalog,
     fetch_many_authors,

@@ -5,10 +5,10 @@ from unittest.mock import Mock, create_autospec
 
 import pytest
 
-from library_manager.domain.models import Book
-from library_manager.domain.repositories import InMemoryRepository, Repository
-from library_manager.domain.services import BookExporter, LibraryService, ReportService
-from library_manager.exceptions import DuplicateBookError
+from book_catalog.domain.models import Book
+from book_catalog.domain.repositories import InMemoryRepository, Repository
+from book_catalog.domain.services import BookExporter, LibraryService, ReportService
+from book_catalog.exceptions import DuplicateBookError
 
 
 def test_add_book_notifies_once(library: LibraryService, notifier: Mock,

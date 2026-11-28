@@ -7,14 +7,14 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from library_manager.domain.catalog_sync import CatalogSyncService
-from library_manager.domain.dto import BookPayload
-from library_manager.domain.repositories import InMemoryRepository
-from library_manager.domain.services import JsonBookExporter, LibraryService, ReportService
-from library_manager.importer.exceptions import RecordValidationError
-from library_manager.importer.exporters import JsonExporter
-from library_manager.importer.main import run
-from library_manager.importer.services import ImportStatistics, import_books
+from book_catalog.domain.catalog_sync import CatalogSyncService
+from book_catalog.domain.dto import BookPayload
+from book_catalog.domain.repositories import InMemoryRepository
+from book_catalog.domain.services import JsonBookExporter, LibraryService, ReportService
+from book_catalog.importer.exceptions import RecordValidationError
+from book_catalog.importer.exporters import JsonExporter
+from book_catalog.importer.main import run
+from book_catalog.importer.services import ImportStatistics, import_books
 
 pytestmark = pytest.mark.integration
 

@@ -2,9 +2,9 @@
 
 import pytest
 
-from library_manager.exceptions import BookValidationError, DuplicateBookError, LibraryError
-from library_manager.models import Book
-from library_manager.services import MAX_YEAR, MIN_YEAR, add_book, validate_book
+from book_catalog.exceptions import BookValidationError, DuplicateBookError, LibraryError
+from book_catalog.models import Book
+from book_catalog.services import MAX_YEAR, MIN_YEAR, add_book, validate_book
 
 
 def make_book(**overrides: object) -> Book:

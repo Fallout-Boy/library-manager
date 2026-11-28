@@ -16,16 +16,16 @@ from time import perf_counter
 
 from framework import Measurement, measure, peak_memory_mb, print_table, save_csv, speedup
 
-from library_manager.models import Book
-from library_manager.performance.analytics import (
+from book_catalog.models import Book
+from book_catalog.performance.analytics import (
     author_statistics_python,
     fuzzy_search_by_author,
     generate_catalog,
     page_statistics_python,
     stats_equal,
 )
-from library_manager.performance.caching import CachedBookCatalog
-from library_manager.performance.parallel import (
+from book_catalog.performance.caching import CachedBookCatalog
+from book_catalog.performance.parallel import (
     author_statistics_processes,
     author_statistics_threads,
     fuzzy_search_processes,
@@ -34,7 +34,7 @@ from library_manager.performance.parallel import (
     load_files_threads,
     save_catalog_parts,
 )
-from library_manager.performance.vectorized import (
+from book_catalog.performance.vectorized import (
     author_statistics_numpy,
     page_statistics_numpy,
     to_arrays,

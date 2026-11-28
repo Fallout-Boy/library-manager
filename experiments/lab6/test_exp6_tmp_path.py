@@ -3,8 +3,8 @@
 import json
 from pathlib import Path
 
-from library_manager.domain.dto import book_from_payload
-from library_manager.importer.exporters import JsonExporter
+from book_catalog.domain.dto import book_from_payload
+from book_catalog.importer.exporters import JsonExporter
 
 PAYLOAD = {"isbn": "9789660315105", "title": "Кобзар", "author": "Тарас Шевченко",
            "year": 2019, "pages": 704}

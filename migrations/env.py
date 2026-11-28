@@ -5,8 +5,8 @@ from sqlalchemy import pool
 
 from alembic import context
 
-from library_manager.persistence import models  # noqa: F401  (реєстрація ORM-моделей)
-from library_manager.persistence.database import Base, get_database_url
+from book_catalog.persistence import models  # noqa: F401  (реєстрація ORM-моделей)
+from book_catalog.persistence.database import Base, get_database_url
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

@@ -10,10 +10,10 @@ from sqlalchemy import Engine, inspect
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
-from library_manager.persistence.database import init_db, make_engine, make_session_factory
-from library_manager.persistence.dbapi import find_books_by_author
-from library_manager.persistence.repositories import AuthorRepository, BookRepository
-from library_manager.persistence.services import CatalogService, NewBook, PersistenceError
+from book_catalog.persistence.database import init_db, make_engine, make_session_factory
+from book_catalog.persistence.dbapi import find_books_by_author
+from book_catalog.persistence.repositories import AuthorRepository, BookRepository
+from book_catalog.persistence.services import CatalogService, NewBook, PersistenceError
 
 pytestmark = pytest.mark.integration
 PROJECT_ROOT = Path(__file__).resolve().parents[2]

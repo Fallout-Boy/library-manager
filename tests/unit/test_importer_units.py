@@ -7,16 +7,16 @@ from pathlib import Path
 
 import pytest
 
-from library_manager.domain.models import Book
-from library_manager.importer import utils
-from library_manager.importer.config import load_config
-from library_manager.importer.exceptions import (
+from book_catalog.domain.models import Book
+from book_catalog.importer import utils
+from book_catalog.importer.config import load_config
+from book_catalog.importer.exceptions import (
     ConfigurationError,
     DataExportError,
     RecordValidationError,
 )
-from library_manager.importer.exporters import JsonLinesExporter, get_exporter
-from library_manager.importer.validators import parse_book
+from book_catalog.importer.exporters import JsonLinesExporter, get_exporter
+from book_catalog.importer.validators import parse_book
 
 VALID_ROW = {"isbn": "9789660315105", "title": " Кобзар ", "author": "Тарас Шевченко",
              "year": "2019", "pages": "704"}

@@ -4,8 +4,8 @@ from collections.abc import Callable
 
 import pytest
 
-from library_manager.domain.models import Book, BookCatalog, LibraryRegistry
-from library_manager.domain.value_objects import ISBN, PublicationInfo
+from book_catalog.domain.models import Book, BookCatalog, LibraryRegistry
+from book_catalog.domain.value_objects import ISBN, PublicationInfo
 
 
 def test_isbn_normalizes_and_formats() -> None:

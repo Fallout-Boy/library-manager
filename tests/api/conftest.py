@@ -7,7 +7,7 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
-from library_manager.api.app import create_app
+from book_catalog.api.app import create_app
 
 
 @pytest.fixture
