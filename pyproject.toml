@@ -16,6 +16,7 @@ dependencies = [
     "fastapi>=0.110",
     "uvicorn[standard]>=0.29",
     "httpx>=0.27",
+    "numpy>=1.26",
 ]
 
 [project.scripts]
@@ -66,6 +67,7 @@ omit = [
     "*/benchmark.py",
     "*/generate_data.py",
     "*/type_errors_demo.py",
+    "*/profiling.py",
 ]
 
 [tool.coverage.report]
