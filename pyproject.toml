@@ -1,14 +1,22 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=70"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "library-manager"
-version = "0.1.0"
-description = "Система обліку книг — наскрізний проєкт курсу «Професійний Python»"
+name = "book-catalog"
+version = "1.0.0"
+description = "Система обліку книг: REST API, SQLite persistence, аналітика каталогу"
 readme = "README.md"
 requires-python = ">=3.11"
-authors = [{ name = "Velykocholovik M." }]
+authors = [{ name = "Velykocholovik M.", email = "maxvelykocholovik@gmail.com" }]
+keywords = ["books", "library", "catalog", "fastapi", "sqlalchemy"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Framework :: FastAPI",
+    "Operating System :: OS Independent",
+]
 dependencies = [
     "PyYAML>=6.0",
     "sqlalchemy>=2.0",
@@ -21,15 +29,27 @@ dependencies = [
     "pydantic-settings>=2.0",
 ]
 
+[project.urls]
+Repository = "https://github.com/Fallout-Boy/library-manager"
+
 [project.scripts]
-library-manager = "book_catalog.main:main"
+book-catalog = "book_catalog.server:main"            # REST API server
+book-catalog-demo = "book_catalog.main:main"         # консольна демонстрація ЛР1
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [project.optional-dependencies]
-dev = ["mypy>=1.10"]
+dev = ["mypy>=1.10", "ruff>=0.5", "build>=1.2"]
 test = ["pytest>=8.0", "pytest-cov>=5.0", "pytest-asyncio>=0.23"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP"]   # pycodestyle, pyflakes, isort, bugbear, pyupgrade
 
 [tool.mypy]
 python_version = "3.11"
@@ -70,6 +90,7 @@ omit = [
     "*/generate_data.py",
     "*/type_errors_demo.py",
     "*/profiling.py",
+    "*/server.py",
 ]
 
 [tool.coverage.report]
