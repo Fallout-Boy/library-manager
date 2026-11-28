@@ -39,8 +39,15 @@ logger = logging.getLogger(__name__)
 
 
 def to_book_read(book: BookModel) -> BookRead:
-    return BookRead(id=book.id, title=book.title, author_id=book.author_id,
-                    author=book.author.name, year=book.year, pages=book.pages, isbn=book.isbn)
+    return BookRead(
+        id=book.id,
+        title=book.title,
+        author_id=book.author_id,
+        author=book.author.name,
+        year=book.year,
+        pages=book.pages,
+        isbn=book.isbn,
+    )
 
 
 def get_sessions(request: Request) -> sessionmaker[Session]:
@@ -67,8 +74,9 @@ def create_app(database_url: str | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-        logger.info("%s %s started (environment=%s)", settings.app_name, settings.version,
-                    settings.environment)
+        logger.info(
+            "%s %s started (environment=%s)", settings.app_name, settings.version, settings.environment
+        )
         yield
         engine.dispose()
 
@@ -89,8 +97,9 @@ def create_app(database_url: str | None = None) -> FastAPI:
     def health(session: SessionDep) -> HealthStatus:
         """Перевірка для Docker/оркестратора: застосунок працює і БД відповідає."""
         session.execute(text("SELECT 1"))
-        return HealthStatus(status="ok", environment=settings.environment, version=settings.version,
-                            database="ok")
+        return HealthStatus(
+            status="ok", environment=settings.environment, version=settings.version, database="ok"
+        )
 
     # ---------------- books ----------------
     @app.get("/books", response_model=list[BookRead], tags=["books"])
@@ -110,15 +119,17 @@ def create_app(database_url: str | None = None) -> FastAPI:
         if year_to is not None:
             books = [b for b in books if b.year <= year_to]
         books.sort(key=lambda b: getattr(b, sort))
-        return [to_book_read(b) for b in books[offset:offset + limit]]
+        return [to_book_read(b) for b in books[offset : offset + limit]]
 
     @app.get("/books/statistics", response_model=BookStatistics, tags=["books"])
     def book_statistics(session: SessionDep) -> BookStatistics:
         repository = BookRepository(session)
         largest = repository.largest_book()
-        return BookStatistics(books=repository.count(),
-                              average_pages=round(repository.average_pages(), 2),
-                              largest_book=to_book_read(largest) if largest else None)
+        return BookStatistics(
+            books=repository.count(),
+            average_pages=round(repository.average_pages(), 2),
+            largest_book=to_book_read(largest) if largest else None,
+        )
 
     @app.get("/books/{book_id}", response_model=BookRead, responses=NOT_FOUND, tags=["books"])
     def get_book(book_id: int, session: SessionDep) -> BookRead:
@@ -127,11 +138,17 @@ def create_app(database_url: str | None = None) -> FastAPI:
             raise HTTPException(status.HTTP_404_NOT_FOUND, f"Book {book_id} not found")
         return to_book_read(book)
 
-    @app.post("/books", response_model=BookRead, status_code=status.HTTP_201_CREATED,
-              responses={409: {"model": ErrorResponse}}, tags=["books"])
+    @app.post(
+        "/books",
+        response_model=BookRead,
+        status_code=status.HTTP_201_CREATED,
+        responses={409: {"model": ErrorResponse}},
+        tags=["books"],
+    )
     def create_book(payload: BookCreate, sessions: SessionsDep, session: SessionDep) -> BookRead:
         created = CatalogService(sessions).add_book(
-            payload.author, NewBook(payload.title, payload.year, payload.pages, payload.isbn))
+            payload.author, NewBook(payload.title, payload.year, payload.pages, payload.isbn)
+        )
         book = BookRepository(session).get(created.id)
         assert book is not None
         return to_book_read(book)
@@ -145,8 +162,9 @@ def create_app(database_url: str | None = None) -> FastAPI:
         session.commit()
         return to_book_read(book)
 
-    @app.delete("/books/{book_id}", status_code=status.HTTP_204_NO_CONTENT,
-                responses=NOT_FOUND, tags=["books"])
+    @app.delete(
+        "/books/{book_id}", status_code=status.HTTP_204_NO_CONTENT, responses=NOT_FOUND, tags=["books"]
+    )
     def delete_book(book_id: int, session: SessionDep) -> Response:
         if not BookRepository(session).delete(book_id):
             raise HTTPException(status.HTTP_404_NOT_FOUND, f"Book {book_id} not found")
@@ -158,8 +176,13 @@ def create_app(database_url: str | None = None) -> FastAPI:
     def list_authors(session: SessionDep) -> list[AuthorRead]:
         return [AuthorRead.model_validate(a) for a in AuthorRepository(session).list_all()]
 
-    @app.post("/authors", response_model=AuthorRead, status_code=status.HTTP_201_CREATED,
-              responses={409: {"model": ErrorResponse}}, tags=["authors"])
+    @app.post(
+        "/authors",
+        response_model=AuthorRead,
+        status_code=status.HTTP_201_CREATED,
+        responses={409: {"model": ErrorResponse}},
+        tags=["authors"],
+    )
     def create_author(payload: AuthorCreate, session: SessionDep) -> AuthorRead:
         repository = AuthorRepository(session)
         if repository.get_by_name(payload.name) is not None:
@@ -185,8 +208,9 @@ def create_app(database_url: str | None = None) -> FastAPI:
         results = await asyncio.gather(*tasks)
         return [summary for summary in results if summary is not None]
 
-    @app.get("/authors/{author_id}/books", response_model=list[BookRead],
-             responses=NOT_FOUND, tags=["authors"])
+    @app.get(
+        "/authors/{author_id}/books", response_model=list[BookRead], responses=NOT_FOUND, tags=["authors"]
+    )
     def author_books(author_id: int, session: SessionDep) -> list[BookRead]:
         author = AuthorRepository(session).get(author_id)
         if author is None:
@@ -208,4 +232,3 @@ def _author_summary(sessions: sessionmaker[Session], author_id: int) -> AuthorSu
             total_pages=sum(pages),
             average_pages=round(sum(pages) / len(pages), 2) if pages else 0.0,
         )
-

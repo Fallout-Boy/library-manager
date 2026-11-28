@@ -18,9 +18,15 @@ def run(config_path: Path) -> int:
     config = load_config(config_path)
     configure_logging(config.logging.level, config.logging.path)
     mode = "tolerant" if config.processing.skip_invalid else "strict"
-    logger.info("Config %s loaded: %s -> %s, mode=%s, years=%s..%s",
-                config_path, config.input_path, config.output_path, mode,
-                config.processing.min_year, config.processing.max_year)
+    logger.info(
+        "Config %s loaded: %s -> %s, mode=%s, years=%s..%s",
+        config_path,
+        config.input_path,
+        config.output_path,
+        mode,
+        config.processing.min_year,
+        config.processing.max_year,
+    )
 
     statistics = ImportStatistics()
     try:
@@ -36,9 +42,13 @@ def run(config_path: Path) -> int:
             statistics.exported = exporter.export(books, config.output_path)
     finally:
         # статистика логується і при успіху, і при перериванні в strict mode
-        logger.info("Total=%s, valid=%s, invalid=%s, exported=%s",
-                    statistics.total, statistics.valid, statistics.invalid,
-                    statistics.exported)
+        logger.info(
+            "Total=%s, valid=%s, invalid=%s, exported=%s",
+            statistics.total,
+            statistics.valid,
+            statistics.invalid,
+            statistics.exported,
+        )
     return 0
 
 

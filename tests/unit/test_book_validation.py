@@ -45,8 +45,15 @@ def test_year_boundaries_are_accepted(year: int) -> None:
         ("author", "", "Автор"),
         ("isbn", "12345", "ISBN"),
     ],
-    ids=["year-min-1", "year-max+1", "pages-zero", "pages-negative",
-         "blank-title", "empty-author", "short-isbn"],
+    ids=[
+        "year-min-1",
+        "year-max+1",
+        "pages-zero",
+        "pages-negative",
+        "blank-title",
+        "empty-author",
+        "short-isbn",
+    ],
 )
 def test_invalid_book_is_rejected(field: str, value: object, message: str) -> None:
     with pytest.raises(BookValidationError, match=message):

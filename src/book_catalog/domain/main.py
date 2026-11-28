@@ -17,14 +17,30 @@ from book_catalog.domain.value_objects import ISBN, PublicationInfo
 from book_catalog.exceptions import LibraryError
 
 PAYLOADS: list[BookPayload] = [
-    {"isbn": "9789660315105", "title": "Кобзар", "author": "Тарас Шевченко",
-     "year": 2019, "pages": 704, "publisher": "Дніпро"},
-    {"isbn": "9789660145726", "title": "Лісова пісня", "author": "Леся Українка",
-     "year": 2021, "pages": 192},
-    {"isbn": "978-617-585-023-7", "title": "Захар Беркут", "author": "Іван Франко",
-     "year": 2018, "pages": 224, "publisher": "Фоліо"},
-    {"isbn": "9789660394322", "title": "Тіні забутих предків",
-     "author": "Михайло Коцюбинський", "year": 2020, "pages": 160},
+    {
+        "isbn": "9789660315105",
+        "title": "Кобзар",
+        "author": "Тарас Шевченко",
+        "year": 2019,
+        "pages": 704,
+        "publisher": "Дніпро",
+    },
+    {"isbn": "9789660145726", "title": "Лісова пісня", "author": "Леся Українка", "year": 2021, "pages": 192},
+    {
+        "isbn": "978-617-585-023-7",
+        "title": "Захар Беркут",
+        "author": "Іван Франко",
+        "year": 2018,
+        "pages": 224,
+        "publisher": "Фоліо",
+    },
+    {
+        "isbn": "9789660394322",
+        "title": "Тіні забутих предків",
+        "author": "Михайло Коцюбинський",
+        "year": 2020,
+        "pages": 160,
+    },
 ]
 
 

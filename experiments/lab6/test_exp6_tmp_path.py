@@ -6,8 +6,7 @@ from pathlib import Path
 from book_catalog.domain.dto import book_from_payload
 from book_catalog.importer.exporters import JsonExporter
 
-PAYLOAD = {"isbn": "9789660315105", "title": "Кобзар", "author": "Тарас Шевченко",
-           "year": 2019, "pages": 704}
+PAYLOAD = {"isbn": "9789660315105", "title": "Кобзар", "author": "Тарас Шевченко", "year": 2019, "pages": 704}
 
 
 def test_export_writes_only_to_tmp_path(tmp_path: Path) -> None:

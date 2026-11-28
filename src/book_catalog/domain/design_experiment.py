@@ -118,8 +118,9 @@ RAW = "9789660315105,Кобзар,Тарас Шевченко,2019,704"
 
 
 def main() -> None:
-    book = Book(ISBN("9789660145726"), "Лісова пісня", parse_author("Леся Українка"),
-                PublicationInfo(2021), 192)
+    book = Book(
+        ISBN("9789660145726"), "Лісова пісня", parse_author("Леся Українка"), PublicationInfo(2021), 192
+    )
 
     print("=== DI: варіант A (без DI) ===")
     tight = TightLibraryService()

@@ -20,9 +20,7 @@ def validate_book(book: Book) -> None:
     if not book.author.strip():
         raise BookValidationError("Автор не може бути порожнім")
     if not MIN_YEAR <= book.year <= MAX_YEAR:
-        raise BookValidationError(
-            f"Рік видання має бути в межах {MIN_YEAR}–{MAX_YEAR}"
-        )
+        raise BookValidationError(f"Рік видання має бути в межах {MIN_YEAR}–{MAX_YEAR}")
     if book.pages <= 0:
         raise BookValidationError("Кількість сторінок має бути більшою за 0")
 

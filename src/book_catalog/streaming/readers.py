@@ -19,6 +19,5 @@ def read_many(*paths: Path) -> Iterator[str]:
     коли до них доходить черга.
     """
     return chain.from_iterable(
-        islice(read_lines(path), 1 if number else 0, None)
-        for number, path in enumerate(paths)
+        islice(read_lines(path), 1 if number else 0, None) for number, path in enumerate(paths)
     )

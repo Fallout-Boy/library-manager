@@ -31,8 +31,7 @@ class DataImportError(DataError):
 class RecordValidationError(DataError):
     """Окремий запис не пройшов validation."""
 
-    def __init__(self, message: str, *, line_number: int | None = None,
-                 field: str | None = None) -> None:
+    def __init__(self, message: str, *, line_number: int | None = None, field: str | None = None) -> None:
         super().__init__(message)
         self.line_number = line_number
         self.field = field

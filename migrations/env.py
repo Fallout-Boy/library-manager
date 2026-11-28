@@ -1,9 +1,7 @@
 from logging.config import fileConfig
 
-from sqlalchemy import engine_from_config
-from sqlalchemy import pool
-
 from alembic import context
+from sqlalchemy import engine_from_config, pool
 
 from book_catalog.persistence import models  # noqa: F401  (реєстрація ORM-моделей)
 from book_catalog.persistence.database import Base, get_database_url

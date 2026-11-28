@@ -16,9 +16,7 @@ def read_csv_rows(path: Path) -> Iterator[tuple[int, dict[str, str]]]:
             reader = csv.DictReader(file)
             missing = REQUIRED_COLUMNS - set(reader.fieldnames or ())
             if missing:
-                raise DataImportError(
-                    f"Missing CSV columns in {path}: {', '.join(sorted(missing))}"
-                )
+                raise DataImportError(f"Missing CSV columns in {path}: {', '.join(sorted(missing))}")
             for row in reader:
                 yield reader.line_num, row
     except OSError as error:

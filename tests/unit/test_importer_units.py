@@ -18,8 +18,13 @@ from book_catalog.importer.exceptions import (
 from book_catalog.importer.exporters import JsonLinesExporter, get_exporter
 from book_catalog.importer.validators import parse_book
 
-VALID_ROW = {"isbn": "9789660315105", "title": " Кобзар ", "author": "Тарас Шевченко",
-             "year": "2019", "pages": "704"}
+VALID_ROW = {
+    "isbn": "9789660315105",
+    "title": " Кобзар ",
+    "author": "Тарас Шевченко",
+    "year": "2019",
+    "pages": "704",
+}
 
 
 def test_parse_valid_row() -> None:
@@ -29,8 +34,15 @@ def test_parse_valid_row() -> None:
 
 @pytest.mark.parametrize(
     ("field", "value"),
-    [("isbn", "12345"), ("title", ""), ("author", "  "), ("year", "1799"),
-     ("year", "2027"), ("pages", "0"), ("pages", "багато")],
+    [
+        ("isbn", "12345"),
+        ("title", ""),
+        ("author", "  "),
+        ("year", "1799"),
+        ("year", "2027"),
+        ("pages", "0"),
+        ("pages", "багато"),
+    ],
 )
 def test_malformed_record_reports_field(field: str, value: str) -> None:
     row = VALID_ROW | {field: value}
@@ -46,8 +58,9 @@ def test_year_error_keeps_original_cause() -> None:
     assert isinstance(exc_info.value.__cause__, ValueError)
 
 
-def write_config(directory: Path, *, min_year: int = 1800, max_year: int = 2026,
-                 output: str = "out/books.json") -> Path:
+def write_config(
+    directory: Path, *, min_year: int = 1800, max_year: int = 2026, output: str = "out/books.json"
+) -> Path:
     (directory / "books.csv").write_text("isbn,title,author,year,pages\n", encoding="utf-8")
     path = directory / "config.yaml"
     path.write_text(
@@ -71,12 +84,15 @@ def test_load_config_with_relative_paths(tmp_path: Path, monkeypatch: pytest.Mon
 
 @pytest.mark.parametrize(
     ("kwargs", "message"),
-    [({"min_year": 2000, "max_year": 1900}, "Year range"),
-     ({"max_year": 3000}, "Year range"),
-     ({"output": "out/books.xml"}, ".json or .jsonl")],
+    [
+        ({"min_year": 2000, "max_year": 1900}, "Year range"),
+        ({"max_year": 3000}, "Year range"),
+        ({"output": "out/books.xml"}, ".json or .jsonl"),
+    ],
 )
-def test_invalid_config_fails_fast(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
-                                   kwargs: dict[str, object], message: str) -> None:
+def test_invalid_config_fails_fast(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kwargs: dict[str, object], message: str
+) -> None:
     monkeypatch.chdir(tmp_path)
     with pytest.raises(ConfigurationError, match=message):
         load_config(write_config(tmp_path, **kwargs))  # type: ignore[arg-type]
@@ -101,8 +117,9 @@ def test_atomic_write_keeps_old_file_on_error(tmp_path: Path) -> None:
     assert not (tmp_path / "books.json.tmp").exists()  # cleanup context manager
 
 
-def test_logged_operation_with_deterministic_time(monkeypatch: pytest.MonkeyPatch,
-                                                  caplog: pytest.LogCaptureFixture) -> None:
+def test_logged_operation_with_deterministic_time(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
     ticks: Iterator[float] = iter([10.0, 12.5])
     monkeypatch.setattr(utils, "perf_counter", lambda: next(ticks))
 

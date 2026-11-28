@@ -27,12 +27,16 @@ async def client(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
 @pytest.fixture
 async def seeded(client: httpx.AsyncClient) -> httpx.AsyncClient:
     books = [
-        {"title": "Кобзар", "author": "Тарас Шевченко", "year": 2019, "pages": 704,
-         "isbn": "9789660315105"},
+        {"title": "Кобзар", "author": "Тарас Шевченко", "year": 2019, "pages": 704, "isbn": "9789660315105"},
         {"title": "Захар Беркут", "author": "Іван Франко", "year": 2018, "pages": 224},
         {"title": "Лис Микита", "author": "Іван Франко", "year": 2016, "pages": 176},
-        {"title": "Fluent Python", "author": "Luciano Ramalho", "year": 2022, "pages": 1012,
-         "isbn": "9781492056355"},
+        {
+            "title": "Fluent Python",
+            "author": "Luciano Ramalho",
+            "year": 2022,
+            "pages": 1012,
+            "isbn": "9781492056355",
+        },
     ]
     for book in books:
         assert (await client.post("/books", json=book)).status_code == 201

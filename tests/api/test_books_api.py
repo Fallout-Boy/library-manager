@@ -7,9 +7,16 @@ pytestmark = pytest.mark.integration
 
 
 async def test_create_book_returns_201_and_json(client: httpx.AsyncClient) -> None:
-    response = await client.post("/books", json={
-        "title": "Тіні забутих предків", "author": "Михайло Коцюбинський",
-        "year": 2020, "pages": 160, "isbn": "978-966-03-9432-2"})
+    response = await client.post(
+        "/books",
+        json={
+            "title": "Тіні забутих предків",
+            "author": "Михайло Коцюбинський",
+            "year": 2020,
+            "pages": 160,
+            "isbn": "978-966-03-9432-2",
+        },
+    )
 
     assert response.status_code == 201
     body = response.json()
@@ -30,9 +37,16 @@ async def test_invalid_book_returns_422(client: httpx.AsyncClient, field: str, v
 
 
 async def test_duplicate_isbn_returns_409(seeded: httpx.AsyncClient) -> None:
-    response = await seeded.post("/books", json={
-        "title": "Кобзар 2", "author": "Тарас Шевченко", "year": 2020, "pages": 10,
-        "isbn": "9789660315105"})
+    response = await seeded.post(
+        "/books",
+        json={
+            "title": "Кобзар 2",
+            "author": "Тарас Шевченко",
+            "year": 2020,
+            "pages": 10,
+            "isbn": "9789660315105",
+        },
+    )
     assert response.status_code == 409
     assert "не додано" in response.json()["detail"]
 

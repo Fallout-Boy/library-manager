@@ -10,8 +10,9 @@ from book_catalog.domain.dto import BookPayload
 from book_catalog.domain.services import LibraryService
 
 
-async def test_sync_author_imports_new_books(library: LibraryService, notifier: Mock,
-                                             make_payload: Callable[..., BookPayload]) -> None:
+async def test_sync_author_imports_new_books(
+    library: LibraryService, notifier: Mock, make_payload: Callable[..., BookPayload]
+) -> None:
     catalog = AsyncMock()
     catalog.fetch_books.return_value = [
         make_payload(),
@@ -26,8 +27,9 @@ async def test_sync_author_imports_new_books(library: LibraryService, notifier: 
     assert notifier.notify.call_count == 2
 
 
-async def test_sync_skips_duplicates(library: LibraryService,
-                                     make_payload: Callable[..., BookPayload]) -> None:
+async def test_sync_skips_duplicates(
+    library: LibraryService, make_payload: Callable[..., BookPayload]
+) -> None:
     catalog = AsyncMock()
     catalog.fetch_books.return_value = [make_payload(), make_payload()]
 
@@ -45,8 +47,9 @@ async def test_catalog_timeout_is_chained(library: LibraryService, notifier: Moc
     notifier.notify.assert_not_called()
 
 
-async def test_invalid_external_payload_is_skipped(library: LibraryService,
-                                                   make_payload: Callable[..., BookPayload]) -> None:
+async def test_invalid_external_payload_is_skipped(
+    library: LibraryService, make_payload: Callable[..., BookPayload]
+) -> None:
     catalog = AsyncMock()
     catalog.fetch_books.return_value = [
         make_payload(isbn="9789660315100"),  # неправильна контрольна цифра ISBN

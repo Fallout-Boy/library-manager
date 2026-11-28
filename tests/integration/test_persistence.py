@@ -45,8 +45,9 @@ def service(sessions: sessionmaker[Session]) -> CatalogService:
 @pytest.fixture
 def seeded(service: CatalogService) -> CatalogService:
     service.add_author_with_books("Тарас Шевченко", [NewBook("Кобзар", 2019, 704, "9789660315105")])
-    service.add_author_with_books("Іван Франко", [
-        NewBook("Захар Беркут", 2018, 224), NewBook("Лис Микита", 2016, 176)])
+    service.add_author_with_books(
+        "Іван Франко", [NewBook("Захар Беркут", 2018, 224), NewBook("Лис Микита", 2016, 176)]
+    )
     service.add_book("Luciano Ramalho", NewBook("Fluent Python", 2022, 1012))
     return service
 
@@ -86,8 +87,9 @@ def test_book_crud(sessions: sessionmaker[Session]) -> None:
         assert books.count() == 0
 
 
-def test_author_books_relationship_and_cascade(seeded: CatalogService,
-                                               sessions: sessionmaker[Session]) -> None:
+def test_author_books_relationship_and_cascade(
+    seeded: CatalogService, sessions: sessionmaker[Session]
+) -> None:
     with sessions() as session:
         franko = AuthorRepository(session).get_by_name("Іван Франко")
         assert franko is not None
@@ -119,11 +121,13 @@ def test_empty_database_statistics(sessions: sessionmaker[Session]) -> None:
         assert books.list_all() == []
 
 
-def test_transaction_rollback_keeps_database_unchanged(seeded: CatalogService,
-                                                       sessions: sessionmaker[Session]) -> None:
+def test_transaction_rollback_keeps_database_unchanged(
+    seeded: CatalogService, sessions: sessionmaker[Session]
+) -> None:
     with pytest.raises(PersistenceError) as exc_info:
-        seeded.add_author_with_books("Леся Українка", [
-            NewBook("Лісова пісня", 2021, 192), NewBook("Бракована книга", 2021, 0)])
+        seeded.add_author_with_books(
+            "Леся Українка", [NewBook("Лісова пісня", 2021, 192), NewBook("Бракована книга", 2021, 0)]
+        )
 
     assert isinstance(exc_info.value.__cause__, IntegrityError)
     with sessions() as session:

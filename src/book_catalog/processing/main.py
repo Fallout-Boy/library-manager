@@ -69,8 +69,7 @@ def main() -> None:
         print(f"  {author:22} -> {titles}")
 
     index = create_isbn_index(books)
-    print("\nПошук у dict-index за ISBN 9781492056355:",
-          index.get("9781492056355", {}).get("title"))
+    print("\nПошук у dict-index за ISBN 9781492056355:", index.get("9781492056355", {}).get("title"))
     found = get_books(index, "9789660315105", "9780134685991", "0000000000000")
     print("Пошук декількох ISBN через *args:", [book["title"] for book in found])
 
@@ -86,8 +85,11 @@ def main() -> None:
 
     print("\nСереднє через *args:", calculate_average_values(704, 192, 224, 1012))
     new_book = create_book_record(
-        isbn="9786170000006", title="Місто", author="Валер'ян Підмогильний",
-        year=2023, pages=320,
+        isbn="9786170000006",
+        title="Місто",
+        author="Валер'ян Підмогильний",
+        year=2023,
+        pages=320,
     )
     print("Запис через **kwargs:", new_book)
 

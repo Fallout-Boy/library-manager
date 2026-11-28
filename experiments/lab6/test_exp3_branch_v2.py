@@ -1,7 +1,6 @@
 """Експеримент 3, крок 2: додано 100 сторінок (гілка "short")."""
 
 import pytest
-
 from buggy import classify_book_size
 
 

@@ -66,5 +66,6 @@ class CachedBookCatalog:
         if not pages:
             return None
         stats = page_statistics_python(pages)
-        return AuthorStats(key, stats.count, sum(pages), stats.average, stats.minimum, stats.maximum,
-                           stats.std)
+        return AuthorStats(
+            key, stats.count, sum(pages), stats.average, stats.minimum, stats.maximum, stats.std
+        )

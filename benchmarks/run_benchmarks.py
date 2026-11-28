@@ -44,6 +44,11 @@ RESULTS = Path(__file__).parent / "results"
 QUERY = "шевчено"  # запит з помилкою
 
 
+def numpy_with_conversion(books: list[Book]) -> object:
+    """NumPy-версія разом із вартістю перетворення list[Book] -> масиви."""
+    return author_statistics_numpy(to_arrays(books))
+
+
 def with_speedup(rows: list[Measurement]) -> list[Measurement]:
     """Speedup відносно першого рядка (baseline) кожного dataset."""
     baselines: dict[object, float] = {}
@@ -59,24 +64,64 @@ def author_statistics_experiment(sizes: list[int], repeats: int, workers: int) -
     for size in sizes:
         books = generate_catalog(size)
         runs, baseline = measure(author_statistics_python, books, repeats=repeats)
-        rows.append(Measurement("author_statistics", size, "Sequential (Python loops)", 1, runs,
-                                peak_memory_mb(author_statistics_python, books)))
+        rows.append(
+            Measurement(
+                "author_statistics",
+                size,
+                "Sequential (Python loops)",
+                1,
+                runs,
+                peak_memory_mb(author_statistics_python, books),
+            )
+        )
         runs, result = measure(author_statistics_threads, books, workers, repeats=repeats)
         assert stats_equal(baseline, result)
-        rows.append(Measurement("author_statistics", size, "ThreadPoolExecutor", workers, runs,
-                                peak_memory_mb(author_statistics_threads, books, workers)))
+        rows.append(
+            Measurement(
+                "author_statistics",
+                size,
+                "ThreadPoolExecutor",
+                workers,
+                runs,
+                peak_memory_mb(author_statistics_threads, books, workers),
+            )
+        )
         runs, result = measure(author_statistics_processes, books, workers, repeats=repeats)
         assert stats_equal(baseline, result)
-        rows.append(Measurement("author_statistics", size, "ProcessPoolExecutor", workers, runs,
-                                peak_memory_mb(author_statistics_processes, books, workers)))
+        rows.append(
+            Measurement(
+                "author_statistics",
+                size,
+                "ProcessPoolExecutor",
+                workers,
+                runs,
+                peak_memory_mb(author_statistics_processes, books, workers),
+            )
+        )
         arrays = to_arrays(books)
         runs, result = measure(author_statistics_numpy, arrays, repeats=repeats)
         assert stats_equal(baseline, result)
-        rows.append(Measurement("author_statistics", size, "NumPy (готові масиви)", "–", runs,
-                                peak_memory_mb(author_statistics_numpy, arrays)))
-        runs, _ = measure(lambda: author_statistics_numpy(to_arrays(books)), repeats=repeats)
-        rows.append(Measurement("author_statistics", size, "NumPy + to_arrays()", "–", runs,
-                                peak_memory_mb(lambda: author_statistics_numpy(to_arrays(books)))))
+        rows.append(
+            Measurement(
+                "author_statistics",
+                size,
+                "NumPy (готові масиви)",
+                "–",
+                runs,
+                peak_memory_mb(author_statistics_numpy, arrays),
+            )
+        )
+        runs, _ = measure(numpy_with_conversion, books, repeats=repeats)
+        rows.append(
+            Measurement(
+                "author_statistics",
+                size,
+                "NumPy + to_arrays()",
+                "–",
+                runs,
+                peak_memory_mb(numpy_with_conversion, books),
+            )
+        )
     return with_speedup(rows)
 
 
@@ -90,7 +135,9 @@ def fuzzy_search_experiment(sizes: list[int], repeats: int, workers: int) -> lis
         runs, result = measure(fuzzy_search_threads, books, QUERY, 2, workers, repeats=repeats, warmup=False)
         assert [book.isbn for book in result] == expected
         rows.append(Measurement("fuzzy_search", size, "ThreadPoolExecutor", workers, runs))
-        runs, result = measure(fuzzy_search_processes, books, QUERY, 2, workers, repeats=repeats, warmup=False)
+        runs, result = measure(
+            fuzzy_search_processes, books, QUERY, 2, workers, repeats=repeats, warmup=False
+        )
         assert [book.isbn for book in result] == expected
         rows.append(Measurement("fuzzy_search", size, "ProcessPoolExecutor", workers, runs))
     return with_speedup(rows)
@@ -100,10 +147,16 @@ def workers_experiment(size: int, repeats: int) -> list[Measurement]:
     books = generate_catalog(size)
     rows = []
     for name, threads, processes in (
-        ("fuzzy_search", lambda w: fuzzy_search_threads(books, QUERY, 2, w),
-         lambda w: fuzzy_search_processes(books, QUERY, 2, w)),
-        ("author_statistics", lambda w: author_statistics_threads(books, w),
-         lambda w: author_statistics_processes(books, w)),
+        (
+            "fuzzy_search",
+            lambda w: fuzzy_search_threads(books, QUERY, 2, w),
+            lambda w: fuzzy_search_processes(books, QUERY, 2, w),
+        ),
+        (
+            "author_statistics",
+            lambda w: author_statistics_threads(books, w),
+            lambda w: author_statistics_processes(books, w),
+        ),
     ):
         warmup = name == "author_statistics"
         sequential = fuzzy_search_by_author if name == "fuzzy_search" else author_statistics_python
@@ -167,8 +220,10 @@ def caching_experiment(size: int, repeats: int) -> list[Measurement]:
         catalog.author_statistics(author)
         warm.append(perf_counter() - start)
     info = catalog.cache_info()
-    rows = [Measurement("caching", size, "cold cache (miss)", "–", cold),
-            Measurement("caching", size, "warm cache (hit)", "–", warm)]
+    rows = [
+        Measurement("caching", size, "cold cache (miss)", "–", cold),
+        Measurement("caching", size, "warm cache (hit)", "–", warm),
+    ]
     rows[1].extra = {"hits": info.hits, "misses": info.misses}
     print(f"cache_info після warm-викликів: {info}")
     return with_speedup(rows)

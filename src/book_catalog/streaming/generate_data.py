@@ -11,9 +11,16 @@ from itertools import count, islice
 from pathlib import Path
 
 AUTHORS = (
-    "Тарас Шевченко", "Леся Українка", "Іван Франко", "Михайло Коцюбинський",
-    "Ліна Костенко", "Luciano Ramalho", "Eric Matthes", "Joshua Bloch",
-    "Brett Slatkin", "Aditya Bhargava",
+    "Тарас Шевченко",
+    "Леся Українка",
+    "Іван Франко",
+    "Михайло Коцюбинський",
+    "Ліна Костенко",
+    "Luciano Ramalho",
+    "Eric Matthes",
+    "Joshua Bloch",
+    "Brett Slatkin",
+    "Aditya Bhargava",
 )
 INVALID_SHARE = 0.01  # ~1 % некоректних записів
 

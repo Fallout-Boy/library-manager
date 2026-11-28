@@ -1,7 +1,6 @@
 """Експеримент 1. Weak vs strong tests."""
 
 import pytest
-
 from buggy import average_pages
 
 

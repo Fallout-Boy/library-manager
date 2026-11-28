@@ -54,8 +54,7 @@ def prepare() -> None:
                 writer.writerow([isbn or isbn13(900_000 + position), *fields])
             else:
                 valid += 1
-                writer.writerow([isbn13(valid), f"Книга {valid}", "Іван Франко",
-                                 "2001", str(100 + valid)])
+                writer.writerow([isbn13(valid), f"Книга {valid}", "Іван Франко", "2001", str(100 + valid)])
     print(f"Створено {path}: {valid} valid + {len(INVALID_ROWS)} invalid records")
 
 
@@ -73,8 +72,7 @@ def eager_import(path: Path) -> list[Book]:
 
 
 def streaming_import(path: Path) -> Iterator[Book]:
-    return import_books(path, min_year=1800, max_year=2026, skip_invalid=True,
-                        statistics=ImportStatistics())
+    return import_books(path, min_year=1800, max_year=2026, skip_invalid=True, statistics=ImportStatistics())
 
 
 def consume(function: Callable[[Path], Iterable[Book]], path: Path) -> int:
@@ -97,8 +95,10 @@ def measure(function: Callable[[Path], Iterable[Book]], path: Path) -> tuple[flo
 
 def memory() -> None:
     logging.disable(logging.WARNING)  # не друкувати warning для кожного invalid record
-    print(f"{'Records':>8} | {'Eager time':>10} | {'Streaming time':>14} | "
-          f"{'Eager peak RAM':>14} | {'Streaming peak RAM':>18} | {'valid':>7}")
+    print(
+        f"{'Records':>8} | {'Eager time':>10} | {'Streaming time':>14} | "
+        f"{'Eager peak RAM':>14} | {'Streaming peak RAM':>18} | {'valid':>7}"
+    )
     print("-" * 88)
     for size in (10_000, 100_000, 500_000):
         path = GENERATED / f"books_{size}.csv"
@@ -107,14 +107,21 @@ def memory() -> None:
         e_time, e_peak, e_count = measure(eager_import, path)
         s_time, s_peak, s_count = measure(streaming_import, path)
         assert e_count == s_count
-        print(f"{size:>8,} | {e_time:>8.3f} s | {s_time:>12.3f} s | "
-              f"{e_peak:>11.1f} MB | {s_peak:>15.3f} MB | {s_count:>7,}")
+        print(
+            f"{size:>8,} | {e_time:>8.3f} s | {s_time:>12.3f} s | "
+            f"{e_peak:>11.1f} MB | {s_peak:>15.3f} MB | {s_count:>7,}"
+        )
 
 
 # ---------- Експеримент 3: exception chaining ----------
 def chaining() -> None:
-    row = {"isbn": "9789660315105", "title": "Кобзар", "author": "Тарас Шевченко",
-           "year": "wrong", "pages": "704"}
+    row = {
+        "isbn": "9789660315105",
+        "title": "Кобзар",
+        "author": "Тарас Шевченко",
+        "year": "wrong",
+        "pages": "704",
+    }
     try:
         parse_book(row, line_number=2, min_year=1800, max_year=2026)
     except RecordValidationError as error:

@@ -59,15 +59,16 @@ async def fetch_author_books(
 
 
 async def fetch_many_authors(
-    base_url: str, author_ids: Sequence[int], *, max_concurrency: int = 3,
+    base_url: str,
+    author_ids: Sequence[int],
+    *,
+    max_concurrency: int = 3,
     transport: httpx.AsyncBaseTransport | None = None,
 ) -> dict[int, list[dict[str, Any]]]:
     """Паралельно отримує книги кількох авторів: Task + gather + Semaphore."""
     semaphore = asyncio.Semaphore(max_concurrency)
-    async with httpx.AsyncClient(base_url=base_url, timeout=DEFAULT_TIMEOUT,
-                                 transport=transport) as client:
-        tasks = [asyncio.create_task(fetch_author_books(client, a_id, semaphore))
-                 for a_id in author_ids]
+    async with httpx.AsyncClient(base_url=base_url, timeout=DEFAULT_TIMEOUT, transport=transport) as client:
+        tasks = [asyncio.create_task(fetch_author_books(client, a_id, semaphore)) for a_id in author_ids]
         results = await asyncio.gather(*tasks, return_exceptions=True)
     collected: dict[int, list[dict[str, Any]]] = {}
     for author_id, result in zip(author_ids, results, strict=True):
@@ -90,9 +91,11 @@ class HttpExternalCatalog:
         except ApiUnavailableError as error:
             raise ConnectionError(str(error)) from error
         return [
-            BookPayload(isbn=b["isbn"], title=b["title"], author=b["author"], year=b["year"],
-                        pages=b["pages"])
-            for b in books if b["isbn"]
+            BookPayload(
+                isbn=b["isbn"], title=b["title"], author=b["author"], year=b["year"], pages=b["pages"]
+            )
+            for b in books
+            if b["isbn"]
         ]
 
 

@@ -32,10 +32,7 @@ def print_books(title: str, books: list[Book]) -> None:
     if not books:
         print("(немає книг)")
     for book in books:
-        print(
-            f"{book.isbn:14} {book.title:22.22} "
-            f"{book.author:22.22} {book.year:5} {book.pages:6}"
-        )
+        print(f"{book.isbn:14} {book.title:22.22} {book.author:22.22} {book.year:5} {book.pages:6}")
 
 
 def read_int(prompt: str) -> int:

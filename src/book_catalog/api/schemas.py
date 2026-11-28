@@ -31,8 +31,12 @@ class AuthorRead(BaseModel):
 
 class BookCreate(BaseModel):
     title: str = Field(min_length=1, max_length=300, examples=["Захар Беркут"])
-    author: str = Field(min_length=1, max_length=200, description="Ім'я автора; створюється, якщо його немає",
-                        examples=["Іван Франко"])
+    author: str = Field(
+        min_length=1,
+        max_length=200,
+        description="Ім'я автора; створюється, якщо його немає",
+        examples=["Іван Франко"],
+    )
     year: int = Field(ge=MIN_YEAR, le=MAX_YEAR, examples=[2018])
     pages: int = Field(gt=0, examples=[224])
     isbn: str | None = Field(default=None, examples=["9786175850237"])

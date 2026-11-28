@@ -62,15 +62,19 @@ def benchmark(count: int) -> dict[str, float]:
 
 def main() -> None:
     print(f"Середній час одного пошуку ({LOOKUPS} пошуків випадкових ISBN)")
-    print(f"{'Records':>9} | {'list search':>13} | {'dict search':>13} | "
-          f"{'set in':>13} | {'dict build':>12} | {'speedup':>9}")
+    print(
+        f"{'Records':>9} | {'list search':>13} | {'dict search':>13} | "
+        f"{'set in':>13} | {'dict build':>12} | {'speedup':>9}"
+    )
     print("-" * 86)
     for count in SIZES:
         r = benchmark(count)
         speedup = r["list_search"] / r["dict_search"]
-        print(f"{count:>9,} | {r['list_search'] * 1e6:>10.2f} µs | "
-              f"{r['dict_search'] * 1e6:>10.3f} µs | {r['set_membership'] * 1e6:>10.3f} µs | "
-              f"{r['dict_build'] * 1e3:>9.2f} ms | {speedup:>8.0f}x")
+        print(
+            f"{count:>9,} | {r['list_search'] * 1e6:>10.2f} µs | "
+            f"{r['dict_search'] * 1e6:>10.3f} µs | {r['set_membership'] * 1e6:>10.3f} µs | "
+            f"{r['dict_build'] * 1e3:>9.2f} ms | {speedup:>8.0f}x"
+        )
 
 
 if __name__ == "__main__":

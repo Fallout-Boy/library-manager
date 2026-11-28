@@ -14,14 +14,62 @@ from typing import TypeVar
 
 from book_catalog.models import Book
 
-FIRST_NAMES = ("Тарас", "Іван", "Леся", "Михайло", "Ольга", "Василь", "Марко", "Ліна",
-               "Григорій", "Оксана", "Юрій", "Валерій", "Ірина", "Сергій", "Андрій")
-LAST_NAMES = ("Шевченко", "Франко", "Українка", "Коцюбинський", "Кобилянська", "Стефаник",
-              "Вовчок", "Костенко", "Сковорода", "Забужко", "Андрухович", "Шевчук",
-              "Жадан", "Винничук", "Кокотюха", "Дашвар", "Курков", "Підмогильний")
+FIRST_NAMES = (
+    "Тарас",
+    "Іван",
+    "Леся",
+    "Михайло",
+    "Ольга",
+    "Василь",
+    "Марко",
+    "Ліна",
+    "Григорій",
+    "Оксана",
+    "Юрій",
+    "Валерій",
+    "Ірина",
+    "Сергій",
+    "Андрій",
+)
+LAST_NAMES = (
+    "Шевченко",
+    "Франко",
+    "Українка",
+    "Коцюбинський",
+    "Кобилянська",
+    "Стефаник",
+    "Вовчок",
+    "Костенко",
+    "Сковорода",
+    "Забужко",
+    "Андрухович",
+    "Шевчук",
+    "Жадан",
+    "Винничук",
+    "Кокотюха",
+    "Дашвар",
+    "Курков",
+    "Підмогильний",
+)
 T = TypeVar("T")
-TITLE_WORDS = ("Тіні", "Сад", "Місто", "Ліс", "Пісня", "Дорога", "Сонце", "Ніч", "Море",
-               "Камінь", "Вогонь", "Час", "Дім", "Вітер", "Слово", "Небо")
+TITLE_WORDS = (
+    "Тіні",
+    "Сад",
+    "Місто",
+    "Ліс",
+    "Пісня",
+    "Дорога",
+    "Сонце",
+    "Ніч",
+    "Море",
+    "Камінь",
+    "Вогонь",
+    "Час",
+    "Дім",
+    "Вітер",
+    "Слово",
+    "Небо",
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,8 +105,15 @@ def generate_catalog(count: int, seed: int = 42) -> list[Book]:
         author = rng.choice(AUTHORS)
         if index % 7 == 0:
             author = f"  {author.upper()} "
-        books.append(Book(isbn=f"978{index:010d}", title=title, author=author,
-                          year=rng.randint(1800, 2026), pages=rng.randint(24, 1_200)))
+        books.append(
+            Book(
+                isbn=f"978{index:010d}",
+                title=title,
+                author=author,
+                year=rng.randint(1800, 2026),
+                pages=rng.randint(24, 1_200),
+            )
+        )
     return books
 
 
@@ -81,8 +136,9 @@ def levenshtein(first: str, second: str) -> int:
     for row, left in enumerate(first, start=1):
         current = [row]
         for column, right in enumerate(second, start=1):
-            current.append(min(previous[column] + 1, current[column - 1] + 1,
-                               previous[column - 1] + (left != right)))
+            current.append(
+                min(previous[column] + 1, current[column - 1] + 1, previous[column - 1] + (left != right))
+            )
         previous = current
     return previous[-1]
 
@@ -148,13 +204,21 @@ def author_statistics_python(books: Iterable[Book]) -> dict[str, AuthorStats]:
     result: dict[str, AuthorStats] = {}
     for key, group in group_by_author(books).items():
         stats = page_statistics_python([book.pages for book in group])
-        result[key] = AuthorStats(key, stats.count, sum(book.pages for book in group),
-                                  stats.average, stats.minimum, stats.maximum, stats.std)
+        result[key] = AuthorStats(
+            key,
+            stats.count,
+            sum(book.pages for book in group),
+            stats.average,
+            stats.minimum,
+            stats.maximum,
+            stats.std,
+        )
     return result
 
 
-def catalog_report(books: Sequence[Book], author: str = "шевченко",
-                   year_from: int = 1990, year_to: int = 2026) -> dict[str, object]:
+def catalog_report(
+    books: Sequence[Book], author: str = "шевченко", year_from: int = 1990, year_to: int = 2026
+) -> dict[str, object]:
     """Типовий звіт каталогу: усі операції, які профілюються в ЛР9."""
     return {
         "found_by_author": len(search_by_author(books, author)),
@@ -209,8 +273,9 @@ def finalize_aggregates(aggregates: dict[str, Aggregate]) -> dict[str, AuthorSta
     for key, (count, total, squares, minimum, maximum) in aggregates.items():
         average = total / count
         variance = max(squares / count - average * average, 0.0)
-        result[key] = AuthorStats(key, int(count), int(total), average, int(minimum), int(maximum),
-                                  math.sqrt(variance))
+        result[key] = AuthorStats(
+            key, int(count), int(total), average, int(minimum), int(maximum), math.sqrt(variance)
+        )
     return result
 
 
@@ -221,18 +286,23 @@ def to_records(books: Iterable[Book]) -> list[tuple[str, int]]:
 
 def split_into_chunks(items: Sequence[T], parts: int) -> list[Sequence[T]]:
     size = max(1, math.ceil(len(items) / max(parts, 1)))
-    return [items[start:start + size] for start in range(0, len(items), size)]
+    return [items[start : start + size] for start in range(0, len(items), size)]
 
 
-def stats_equal(first: dict[str, AuthorStats], second: dict[str, AuthorStats],
-                tolerance: float = 1e-6) -> bool:
+def stats_equal(
+    first: dict[str, AuthorStats], second: dict[str, AuthorStats], tolerance: float = 1e-6
+) -> bool:
     """Перевірка правильності: однакові ключі, цілі значення збігаються, float — з tolerance."""
     if first.keys() != second.keys():
         return False
     for key, left in first.items():
         right = second[key]
         if (left.books, left.total_pages, left.minimum, left.maximum) != (
-                right.books, right.total_pages, right.minimum, right.maximum):
+            right.books,
+            right.total_pages,
+            right.minimum,
+            right.maximum,
+        ):
             return False
         if abs(left.average_pages - right.average_pages) > tolerance or abs(left.std - right.std) > tolerance:
             return False

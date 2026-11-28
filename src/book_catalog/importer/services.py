@@ -37,12 +37,10 @@ def import_books(
     for line_number, row in read_csv_rows(path):
         statistics.total += 1
         try:
-            book = parse_book(row, line_number=line_number,
-                              min_year=min_year, max_year=max_year)
+            book = parse_book(row, line_number=line_number, min_year=min_year, max_year=max_year)
         except RecordValidationError as error:
             statistics.invalid += 1
-            logger.warning("Invalid record at line %s (%s): %s",
-                           error.line_number, error.field, error)
+            logger.warning("Invalid record at line %s (%s): %s", error.line_number, error.field, error)
             if skip_invalid:
                 continue
             raise

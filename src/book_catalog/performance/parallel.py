@@ -44,8 +44,9 @@ def author_statistics_threads(books: Sequence[Book], workers: int = 4) -> dict[s
     return finalize_aggregates(total)
 
 
-def author_statistics_processes(books: Sequence[Book], workers: int = 4,
-                                chunks_per_worker: int = 1) -> dict[str, AuthorStats]:
+def author_statistics_processes(
+    books: Sequence[Book], workers: int = 4, chunks_per_worker: int = 1
+) -> dict[str, AuthorStats]:
     """ProcessPoolExecutor: кожен процес має власний інтерпретатор і власний GIL."""
     chunks = split_into_chunks(to_records(books), workers * chunks_per_worker)
     total: dict[str, Aggregate] = {}
@@ -65,8 +66,10 @@ def author_statistics_manual_threads(books: Sequence[Book], workers: int = 4) ->
         with total_lock:  # критична секція: лише злиття у спільний стан
             merge_aggregates(total, partial)
 
-    threads = [Thread(target=worker, args=(chunk,), name=f"stats-{index}")
-               for index, chunk in enumerate(split_into_chunks(to_records(books), workers))]
+    threads = [
+        Thread(target=worker, args=(chunk,), name=f"stats-{index}")
+        for index, chunk in enumerate(split_into_chunks(to_records(books), workers))
+    ]
     for thread in threads:
         thread.start()
     for thread in threads:
@@ -134,8 +137,10 @@ def save_catalog_parts(books: Sequence[Book], directory: Path, parts: int = 8) -
     directory.mkdir(parents=True, exist_ok=True)
     paths = []
     for index, chunk in enumerate(split_into_chunks(books, parts)):
-        rows = [{"isbn": b.isbn, "title": b.title, "author": b.author, "year": b.year, "pages": b.pages}
-                for b in chunk]
+        rows = [
+            {"isbn": b.isbn, "title": b.title, "author": b.author, "year": b.year, "pages": b.pages}
+            for b in chunk
+        ]
         if index % 2 == 0:
             path = directory / f"catalog_{index:02d}.json"
             path.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
@@ -158,8 +163,9 @@ def load_catalog_file(path: Path, latency: float = 0.0) -> list[Book]:
     else:
         with path.open(encoding="utf-8", newline="") as file:
             rows = list(csv.DictReader(file))
-    return [Book(row["isbn"], row["title"], row["author"], int(row["year"]), int(row["pages"]))
-            for row in rows]
+    return [
+        Book(row["isbn"], row["title"], row["author"], int(row["year"]), int(row["pages"])) for row in rows
+    ]
 
 
 def load_files_sequential(paths: Sequence[Path], latency: float = 0.0) -> list[Book]:
@@ -183,15 +189,17 @@ def _fuzzy_chunk(args: tuple[Sequence[Book], str, int]) -> list[Book]:
     return fuzzy_search_by_author(chunk, query, max_distance)
 
 
-def fuzzy_search_threads(books: Sequence[Book], query: str, max_distance: int = 2,
-                         workers: int = 4) -> list[Book]:
+def fuzzy_search_threads(
+    books: Sequence[Book], query: str, max_distance: int = 2, workers: int = 4
+) -> list[Book]:
     jobs = [(chunk, query, max_distance) for chunk in split_into_chunks(books, workers)]
     with ThreadPoolExecutor(max_workers=workers) as executor:
         return [book for part in executor.map(_fuzzy_chunk, jobs) for book in part]
 
 
-def fuzzy_search_processes(books: Sequence[Book], query: str, max_distance: int = 2,
-                           workers: int = 4) -> list[Book]:
+def fuzzy_search_processes(
+    books: Sequence[Book], query: str, max_distance: int = 2, workers: int = 4
+) -> list[Book]:
     jobs = [(chunk, query, max_distance) for chunk in split_into_chunks(books, workers)]
     with ProcessPoolExecutor(max_workers=workers) as executor:
         return [book for part in executor.map(_fuzzy_chunk, jobs) for book in part]

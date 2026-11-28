@@ -59,8 +59,7 @@ def demo_pipeline() -> None:
     print(f"  Загальна кількість сторінок (generator expression): {total}")
 
     averages = islice(running_average_pages(build_pipeline(CATALOG)), 5)
-    print("  Накопичувальне середнє (accumulate), перші 5:",
-          [round(value, 1) for value in averages])
+    print("  Накопичувальне середнє (accumulate), перші 5:", [round(value, 1) for value in averages])
 
     print("\n=== Batch processing (batch_size=5) ===")
     pipeline = build_pipeline(CATALOG, NEW_BOOKS)

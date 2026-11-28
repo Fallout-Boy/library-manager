@@ -58,16 +58,26 @@ def test_normalize_author_ignores_case_and_spaces() -> None:
     assert normalize_author("  ТАРАС   Шевченко ") == "тарас шевченко"
 
 
-@pytest.mark.parametrize(("first", "second", "distance"), [
-    ("шевченко", "шевченко", 0), ("шевчено", "шевченко", 1), ("франко", "франка", 1), ("", "сад", 3),
-], ids=["equal", "missing-letter", "replace-letter", "empty-string"])
+@pytest.mark.parametrize(
+    ("first", "second", "distance"),
+    [
+        ("шевченко", "шевченко", 0),
+        ("шевчено", "шевченко", 1),
+        ("франко", "франка", 1),
+        ("", "сад", 3),
+    ],
+    ids=["equal", "missing-letter", "replace-letter", "empty-string"],
+)
 def test_levenshtein(first: str, second: str, distance: int) -> None:
     assert levenshtein(first, second) == distance
 
 
 def test_baseline_operations() -> None:
-    catalog = [Book("1", "Кобзар", "Тарас Шевченко", 1840, 704), Book("2", "Захар Беркут", "Іван Франко", 1883, 224),
-               Book("3", "Гайдамаки", " ТАРАС ШЕВЧЕНКО", 1841, 128)]
+    catalog = [
+        Book("1", "Кобзар", "Тарас Шевченко", 1840, 704),
+        Book("2", "Захар Беркут", "Іван Франко", 1883, 224),
+        Book("3", "Гайдамаки", " ТАРАС ШЕВЧЕНКО", 1841, 128),
+    ]
     assert [b.isbn for b in search_by_author(catalog, "шевченко")] == ["1", "3"]
     assert [b.isbn for b in fuzzy_search_by_author(catalog, "франк")] == ["2"]
     assert [b.isbn for b in filter_by_year(catalog, 1841, 1900)] == ["2", "3"]
@@ -99,12 +109,16 @@ def test_numpy_filters_and_largest(books: list[Book]) -> None:
     assert books[largest_book_index(arrays)].pages == max(book.pages for book in books)
 
 
-@pytest.mark.parametrize("implementation", [
-    author_statistics_sequential,
-    lambda books: author_statistics_threads(books, workers=3),
-    lambda books: author_statistics_manual_threads(books, workers=3),
-    lambda books: author_statistics_numpy(to_arrays(books)),
-], ids=["sequential-map-reduce", "thread-pool", "threads-with-lock", "numpy"])
+@pytest.mark.parametrize(
+    "implementation",
+    [
+        author_statistics_sequential,
+        lambda books: author_statistics_threads(books, workers=3),
+        lambda books: author_statistics_manual_threads(books, workers=3),
+        lambda books: author_statistics_numpy(to_arrays(books)),
+    ],
+    ids=["sequential-map-reduce", "thread-pool", "threads-with-lock", "numpy"],
+)
 def test_author_statistics_match_baseline(books: list[Book], implementation) -> None:  # type: ignore[no-untyped-def]
     assert stats_equal(author_statistics_python(books), implementation(books))
 
@@ -171,5 +185,12 @@ def test_unknown_author_statistics_is_none(books: list[Book]) -> None:
 
 def test_catalog_report_contains_all_operations() -> None:
     report = catalog_report(generate_catalog(500))
-    assert set(report) == {"found_by_author", "found_fuzzy", "filtered_by_year", "average_pages",
-                           "largest_book", "page_statistics", "author_statistics"}
+    assert set(report) == {
+        "found_by_author",
+        "found_fuzzy",
+        "filtered_by_year",
+        "average_pages",
+        "largest_book",
+        "page_statistics",
+        "author_statistics",
+    }

@@ -27,8 +27,11 @@ class CatalogArrays:
 def to_arrays(books: Sequence[Book]) -> CatalogArrays:
     """Одноразове перетворення list[Book] -> масиви (вартість вимірюється окремо)."""
     codes: dict[str, int] = {}
-    author_codes = np.fromiter((codes.setdefault(normalize_author(book.author), len(codes)) for book in books),
-                               dtype=np.int64, count=len(books))
+    author_codes = np.fromiter(
+        (codes.setdefault(normalize_author(book.author), len(codes)) for book in books),
+        dtype=np.int64,
+        count=len(books),
+    )
     years = np.fromiter((book.year for book in books), dtype=np.int64, count=len(books))
     pages = np.fromiter((book.pages for book in books), dtype=np.int64, count=len(books))
     return CatalogArrays(list(codes), author_codes, years, pages)
@@ -37,8 +40,9 @@ def to_arrays(books: Sequence[Book]) -> CatalogArrays:
 def page_statistics_numpy(pages: IntArray) -> PageStatistics:
     if pages.size == 0:
         return PageStatistics(0, 0.0, 0, 0, 0.0)
-    return PageStatistics(int(pages.size), float(pages.mean()), int(np.min(pages)), int(np.max(pages)),
-                          float(pages.std()))
+    return PageStatistics(
+        int(pages.size), float(pages.mean()), int(np.min(pages)), int(np.max(pages)), float(pages.std())
+    )
 
 
 def filter_by_year_mask(arrays: CatalogArrays, year_from: int, year_to: int) -> npt.NDArray[np.bool_]:
@@ -57,7 +61,7 @@ def author_statistics_numpy(arrays: CatalogArrays) -> dict[str, AuthorStats]:
     totals = np.bincount(codes, weights=pages, minlength=groups)
     squares = np.bincount(codes, weights=pages.astype(np.float64) ** 2, minlength=groups)
     averages = totals / counts
-    stds = np.sqrt(np.maximum(squares / counts - averages ** 2, 0.0))
+    stds = np.sqrt(np.maximum(squares / counts - averages**2, 0.0))
 
     order = np.argsort(codes, kind="stable")  # min/max: сортування за автором + reduceat
     starts = np.concatenate(([0], np.cumsum(counts)[:-1]))
@@ -65,7 +69,14 @@ def author_statistics_numpy(arrays: CatalogArrays) -> dict[str, AuthorStats]:
     maximums = np.maximum.reduceat(pages[order], starts)
 
     return {
-        author: AuthorStats(author, int(counts[i]), int(totals[i]), float(averages[i]),
-                            int(minimums[i]), int(maximums[i]), float(stds[i]))
+        author: AuthorStats(
+            author,
+            int(counts[i]),
+            int(totals[i]),
+            float(averages[i]),
+            int(minimums[i]),
+            int(maximums[i]),
+            float(stds[i]),
+        )
         for i, author in enumerate(arrays.authors)
     }

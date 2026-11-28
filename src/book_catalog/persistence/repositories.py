@@ -61,8 +61,7 @@ class BookRepository:
     def __init__(self, session: Session) -> None:
         self._session = session
 
-    def add(self, *, title: str, author_id: int, year: int, pages: int,
-            isbn: str | None = None) -> BookModel:
+    def add(self, *, title: str, author_id: int, year: int, pages: int, isbn: str | None = None) -> BookModel:
         book = BookModel(title=title.strip(), author_id=author_id, year=year, pages=pages, isbn=isbn)
         self._session.add(book)
         self._session.flush()
@@ -104,9 +103,7 @@ class BookRepository:
         return list(self._session.scalars(statement))
 
     def filter_by_year(self, start: int, end: int) -> list[BookModel]:
-        statement = (
-            select(BookModel).where(BookModel.year.between(start, end)).order_by(BookModel.year)
-        )
+        statement = select(BookModel).where(BookModel.year.between(start, end)).order_by(BookModel.year)
         return list(self._session.scalars(statement))
 
     def largest_book(self) -> BookModel | None:

@@ -34,7 +34,6 @@ from book_catalog.performance.vectorized import (
     to_arrays,
 )
 
-
 print_lock = threading.Lock()  # stdout — спільний ресурс для всіх потоків
 
 
@@ -44,7 +43,7 @@ def describe_book(book: Book) -> None:
         print(line)
 
 
-def square_pages(pages: int, queue: "Queue[str]") -> None:
+def square_pages(pages: int, queue: Queue[str]) -> None:
     queue.put(f"process {os.getpid()}: {pages}² = {pages * pages}")
 
 
@@ -53,8 +52,10 @@ def main() -> None:
     books = generate_catalog(20_000)
 
     print("\n=== threading.Thread: start() / join() ===")
-    threads = [threading.Thread(target=describe_book, args=(book,), name=f"worker-{i}")
-               for i, book in enumerate(books[:3])]
+    threads = [
+        threading.Thread(target=describe_book, args=(book,), name=f"worker-{i}")
+        for i, book in enumerate(books[:3])
+    ]
     for thread in threads:
         thread.start()
     for thread in threads:
@@ -89,12 +90,16 @@ def main() -> None:
         print(f"  author statistics, {name:24} == baseline: {stats_equal(baseline, result)}")
     page_python = page_statistics_python([book.pages for book in books])
     page_numpy = page_statistics_numpy(arrays.pages)
-    print(f"  page statistics NumPy: average {page_numpy.average:.6f} vs {page_python.average:.6f}, "
-          f"std {page_numpy.std:.6f} vs {page_python.std:.6f}")
+    print(
+        f"  page statistics NumPy: average {page_numpy.average:.6f} vs {page_python.average:.6f}, "
+        f"std {page_numpy.std:.6f} vs {page_python.std:.6f}"
+    )
     fuzzy = [book.isbn for book in fuzzy_search_by_author(books, "шевчено")]
-    print(f"  fuzzy search: {len(fuzzy)} книг; threads однакові: "
-          f"{[b.isbn for b in fuzzy_search_threads(books, 'шевчено')] == fuzzy}; processes однакові: "
-          f"{[b.isbn for b in fuzzy_search_processes(books, 'шевчено', workers=2)] == fuzzy}")
+    print(
+        f"  fuzzy search: {len(fuzzy)} книг; threads однакові: "
+        f"{[b.isbn for b in fuzzy_search_threads(books, 'шевчено')] == fuzzy}; processes однакові: "
+        f"{[b.isbn for b in fuzzy_search_processes(books, 'шевчено', workers=2)] == fuzzy}"
+    )
 
     print("\n=== Caching статистики автора + invalidation (300 000 книг) ===")
     catalog = CachedBookCatalog(generate_catalog(300_000))
@@ -104,16 +109,20 @@ def main() -> None:
         stats = catalog.author_statistics(author)
         elapsed = perf_counter() - start
         assert stats is not None
-        print(f"  {label}: {elapsed * 1000:9.3f} ms  books={stats.books} avg={stats.average_pages:.2f}  "
-              f"{catalog.cache_info()}")
+        print(
+            f"  {label}: {elapsed * 1000:9.3f} ms  books={stats.books} avg={stats.average_pages:.2f}  "
+            f"{catalog.cache_info()}"
+        )
     catalog.add_book(Book("9789660000000", "Нова книга", author, 2026, 5_000))
     print(f"  add_book() -> version {catalog.version}, {catalog.cache_info()}")
     start = perf_counter()
     stats = catalog.author_statistics(author)
     elapsed = perf_counter() - start
     assert stats is not None
-    print(f"  після зміни: {elapsed * 1000:9.3f} ms  books={stats.books} avg={stats.average_pages:.2f} "
-          f"max={stats.maximum}  (кеш перераховано)")
+    print(
+        f"  після зміни: {elapsed * 1000:9.3f} ms  books={stats.books} avg={stats.average_pages:.2f} "
+        f"max={stats.maximum}  (кеш перераховано)"
+    )
     fresh = catalog.author_statistics_uncached(author)
     print(f"  кеш актуальний: {stats == fresh}")
 

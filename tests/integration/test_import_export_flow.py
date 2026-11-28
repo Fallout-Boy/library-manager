@@ -28,8 +28,7 @@ ROWS = (
 
 def test_tolerant_import_then_json_export(write_csv: Callable[..., Path], tmp_path: Path) -> None:
     stats = ImportStatistics()
-    books = import_books(write_csv(ROWS), min_year=1800, max_year=2026,
-                         skip_invalid=True, statistics=stats)
+    books = import_books(write_csv(ROWS), min_year=1800, max_year=2026, skip_invalid=True, statistics=stats)
     output = tmp_path / "out" / "books.json"
 
     exported = JsonExporter().export(books, output)
@@ -42,8 +41,9 @@ def test_tolerant_import_then_json_export(write_csv: Callable[..., Path], tmp_pa
 
 def test_strict_import_stops_without_output(write_csv: Callable[..., Path], tmp_path: Path) -> None:
     output = tmp_path / "books.json"
-    books = import_books(write_csv(ROWS), min_year=1800, max_year=2026,
-                         skip_invalid=False, statistics=ImportStatistics())
+    books = import_books(
+        write_csv(ROWS), min_year=1800, max_year=2026, skip_invalid=False, statistics=ImportStatistics()
+    )
 
     with pytest.raises(RecordValidationError) as exc_info:
         JsonExporter().export(books, output)
@@ -52,9 +52,9 @@ def test_strict_import_stops_without_output(write_csv: Callable[..., Path], tmp_
     assert not output.exists()  # atomic output: часткового файла немає
 
 
-def test_full_application_run_with_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
-                                          write_csv: Callable[..., Path],
-                                          isolated_logging: None) -> None:
+def test_full_application_run_with_config(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, write_csv: Callable[..., Path], isolated_logging: None
+) -> None:
     monkeypatch.chdir(tmp_path)
     write_csv(ROWS)
     config = tmp_path / "config.yaml"
@@ -78,8 +78,13 @@ async def test_async_catalog_import_search_export(make_payload: Callable[..., Bo
     catalog = AsyncMock()
     catalog.fetch_books.return_value = [
         make_payload(),
-        make_payload(isbn="9789660394322", title="Тіні забутих предків",
-                     author="Михайло Коцюбинський", year=2020, pages=160),
+        make_payload(
+            isbn="9789660394322",
+            title="Тіні забутих предків",
+            author="Михайло Коцюбинський",
+            year=2020,
+            pages=160,
+        ),
     ]
 
     await CatalogSyncService(catalog, library).sync_author("будь-який")

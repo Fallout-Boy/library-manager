@@ -36,8 +36,9 @@ class CatalogService:
             for book in books:
                 if not book.title.strip():
                     raise ValueError("Book title cannot be empty")
-                book_repository.add(title=book.title, author_id=author.id, year=book.year,
-                                    pages=book.pages, isbn=book.isbn)
+                book_repository.add(
+                    title=book.title, author_id=author.id, year=book.year, pages=book.pages, isbn=book.isbn
+                )
             session.commit()  # фіксуємо всі зміни одночасно
             return author
         except (IntegrityError, ValueError) as error:
@@ -51,9 +52,9 @@ class CatalogService:
             authors = AuthorRepository(session)
             author = authors.get_by_name(author_name) or authors.add(author_name)
             try:
-                created = BookRepository(session).add(title=book.title, author_id=author.id,
-                                                      year=book.year, pages=book.pages,
-                                                      isbn=book.isbn)
+                created = BookRepository(session).add(
+                    title=book.title, author_id=author.id, year=book.year, pages=book.pages, isbn=book.isbn
+                )
                 session.commit()
             except IntegrityError as error:
                 session.rollback()

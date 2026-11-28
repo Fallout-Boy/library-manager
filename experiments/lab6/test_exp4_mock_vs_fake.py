@@ -6,8 +6,7 @@ from book_catalog.domain.dto import book_from_payload
 from book_catalog.domain.models import Book
 from book_catalog.domain.services import LibraryService
 
-PAYLOAD = {"isbn": "9789660315105", "title": "Кобзар", "author": "Тарас Шевченко",
-           "year": 2019, "pages": 704}
+PAYLOAD = {"isbn": "9789660315105", "title": "Кобзар", "author": "Тарас Шевченко", "year": 2019, "pages": 704}
 
 
 class FakeRepository:

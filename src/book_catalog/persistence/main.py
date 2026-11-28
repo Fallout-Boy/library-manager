@@ -35,15 +35,24 @@ def main() -> None:
         session.commit()
 
     print("\n=== CREATE: автор разом із книгами (одна транзакція) ===")
-    service.add_author_with_books("Тарас Шевченко", [
-        NewBook("Кобзар", 2019, 704, "9789660315105"),
-        NewBook("Гайдамаки", 2017, 128, "9786170961003")])
-    service.add_author_with_books("Іван Франко", [
-        NewBook("Захар Беркут", 2018, 224, "9786175850237"),
-        NewBook("Лис Микита", 2016, 176, "9786171234567")])
-    service.add_author_with_books("Михайло Коцюбинський", [
-        NewBook("Тіні забутих предків", 2020, 160, "9789660394322"),
-        NewBook("Intermezzo", 2022, 96, "9786176790150")])
+    service.add_author_with_books(
+        "Тарас Шевченко",
+        [NewBook("Кобзар", 2019, 704, "9789660315105"), NewBook("Гайдамаки", 2017, 128, "9786170961003")],
+    )
+    service.add_author_with_books(
+        "Іван Франко",
+        [
+            NewBook("Захар Беркут", 2018, 224, "9786175850237"),
+            NewBook("Лис Микита", 2016, 176, "9786171234567"),
+        ],
+    )
+    service.add_author_with_books(
+        "Михайло Коцюбинський",
+        [
+            NewBook("Тіні забутих предків", 2020, 160, "9789660394322"),
+            NewBook("Intermezzo", 2022, 96, "9786176790150"),
+        ],
+    )
     kobzar = service.add_book("Luciano Ramalho", NewBook("Fluent Python", 2022, 1012, "9781492056355"))
     print(f"Додано книгу через add_book(): {kobzar}")
 
@@ -75,19 +84,24 @@ def main() -> None:
         books = BookRepository(session)
         print_books("=== Книги 2018–2020 рр. ===", books.filter_by_year(2018, 2020))
         largest = books.largest_book()
-        print(f"\nНайбільша книга: {largest.title if largest else '—'} ({largest.pages if largest else 0} с.)")
+        print(
+            f"\nНайбільша книга: {largest.title if largest else '—'} ({largest.pages if largest else 0} с.)"
+        )
         print(f"Середня кількість сторінок (AVG): {books.average_pages():.2f}")
         print("\nСтатистика авторів (JOIN + GROUP BY, COUNT/SUM/AVG):")
         for stats in books.author_statistics():
-            print(f"  {stats.author:22} книг={stats.books}  сторінок={stats.total_pages:5}  "
-                  f"середнє={stats.average_pages}")
+            print(
+                f"  {stats.author:22} книг={stats.books}  сторінок={stats.total_pages:5}  "
+                f"середнє={stats.average_pages}"
+            )
         before = books.count()
 
     print("\n=== ROLLBACK: друга книга порушує CHECK (pages > 0) ===")
     try:
-        service.add_author_with_books("Леся Українка", [
-            NewBook("Лісова пісня", 2021, 192, "9789660145726"),
-            NewBook("Бракована книга", 2021, 0)])
+        service.add_author_with_books(
+            "Леся Українка",
+            [NewBook("Лісова пісня", 2021, 192, "9789660145726"), NewBook("Бракована книга", 2021, 0)],
+        )
     except PersistenceError as error:
         print(f"PersistenceError: {error.__class__.__name__} <- {type(error.__cause__).__name__}")
     with sessions() as session:

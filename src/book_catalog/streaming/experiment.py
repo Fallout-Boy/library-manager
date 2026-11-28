@@ -111,13 +111,17 @@ def main() -> None:
         results.append(row)
 
     print(f"Eager vs lazy: статистика книг, виданих після {AFTER_YEAR} р. (найкращий з {REPEAT} запусків)")
-    print(f"{'Records':>8} | {'Eager time':>10} | {'Lazy time':>10} | {'Eager TTFR':>11} | "
-          f"{'Lazy TTFR':>10} | {'Eager peak':>10} | {'Lazy peak':>10}")
+    print(
+        f"{'Records':>8} | {'Eager time':>10} | {'Lazy time':>10} | {'Eager TTFR':>11} | "
+        f"{'Lazy TTFR':>10} | {'Eager peak':>10} | {'Lazy peak':>10}"
+    )
     print("-" * 88)
     for r in results:
-        print(f"{r['records']:>8,} | {r['eager_time']:>8.3f} s | {r['lazy_time']:>8.3f} s | "
-              f"{r['eager_ttfr']:>9.3f} s | {r['lazy_ttfr'] * 1000:>7.3f} ms | "
-              f"{r['eager_peak_mb']:>7.1f} MB | {r['lazy_peak_mb']:>7.3f} MB")
+        print(
+            f"{r['records']:>8,} | {r['eager_time']:>8.3f} s | {r['lazy_time']:>8.3f} s | "
+            f"{r['eager_ttfr']:>9.3f} s | {r['lazy_ttfr'] * 1000:>7.3f} ms | "
+            f"{r['eager_peak_mb']:>7.1f} MB | {r['lazy_peak_mb']:>7.3f} MB"
+        )
 
     big = DATA_DIR / "books_1000000.csv"
     if not big.exists():
@@ -130,8 +134,9 @@ def main() -> None:
     print(f"  прискорення: {early['eager_time'] / early['lazy_time']:.0f}x")
 
     out = DATA_DIR / "experiment_lab3.json"
-    out.write_text(json.dumps({"sizes": results, "early": early}, ensure_ascii=False, indent=2),
-                   encoding="utf-8")
+    out.write_text(
+        json.dumps({"sizes": results, "early": early}, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":

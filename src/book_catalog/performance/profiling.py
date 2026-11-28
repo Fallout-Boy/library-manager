@@ -39,8 +39,15 @@ def print_bottleneck_share(statistics: pstats.Stats) -> None:
     """Частка кожної операції звіту в загальному часі (cumtime / total)."""
     raw = statistics.stats  # type: ignore[attr-defined]
     total = next(cum for (_, _, name), (_, _, _, cum, _) in raw.items() if name == "catalog_report")
-    operations = ("fuzzy_search_by_author", "author_statistics_python", "search_by_author",
-                  "page_statistics_python", "filter_by_year", "largest_book", "average_pages")
+    operations = (
+        "fuzzy_search_by_author",
+        "author_statistics_python",
+        "search_by_author",
+        "page_statistics_python",
+        "filter_by_year",
+        "largest_book",
+        "average_pages",
+    )
     print(f"Загальний час catalog_report: {total:.3f} s")
     for (_, _, name), (_, ncalls, _, cumtime, _) in raw.items():
         if name in operations and ncalls == 1:
@@ -66,9 +73,11 @@ def profile_memory(size: int) -> None:
     after_list, _ = tracemalloc.get_traced_memory()
     arrays = to_arrays(books)
     after_arrays, peak = tracemalloc.get_traced_memory()
-    print(f"list[int] сторінок: {(after_list - before) / MB:.2f} MB; "
-          f"numpy int64 pages: {arrays.pages.nbytes / MB:.2f} MB; "
-          f"усі масиви CatalogArrays: {(after_arrays - after_list) / MB:.2f} MB")
+    print(
+        f"list[int] сторінок: {(after_list - before) / MB:.2f} MB; "
+        f"numpy int64 pages: {arrays.pages.nbytes / MB:.2f} MB; "
+        f"усі масиви CatalogArrays: {(after_arrays - after_list) / MB:.2f} MB"
+    )
     del pages_list
 
     print("\nTop-5 рядків за обсягом пам'яті (після generate_catalog):")
